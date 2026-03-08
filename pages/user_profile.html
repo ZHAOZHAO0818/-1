@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人中心 - 魔法学院论坛</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'royal-gold': '#D4AF37',
+                        'dark': '#0F172A',
+                        'lightDark': '#1E293B'
+                    },
+                    fontFamily: {
+                        'sans': ['Inter', 'system-ui', 'sans-serif'],
+                        'magic': ['"Ma Shan Zheng"', 'cursive']
+                    },
+                    animation: {
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                    },
+                    keyframes: {
+                        glow: {
+                            '0%': {
+                                'text-shadow': '0 0 5px #D4AF37, 0 0 10px #D4AF37',
+                            },
+                            '100%': {
+                                'text-shadow': '0 0 10px #D4AF37, 0 0 20px #D4AF37, 0 0 30px #D4AF37',
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .scrollbar-thin::-webkit-scrollbar {
+                width: 4px;
+            }
+            .scrollbar-thin::-webkit-scrollbar-track {
+                background: transparent;
+            }
+            .scrollbar-thin::-webkit-scrollbar-thumb {
+                background: rgba(212, 175, 55, 0.5);
+                border-radius: 2px;
+            }
+            .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+                background: rgba(212, 175, 55, 0.8);
+            }
+        }
+
+        /* 全局样式 */
+        body.theme-royal {
+            background-color: #5D4037;
+            color: #FFF8E1;
+        }
+
+        body.theme-magic {
+            background-color: #2D1B69;
+            color: #FFFFFF;
+        }
+    </style>
+</head>
+<body class="font-sans min-h-screen flex flex-col theme-royal">
+    <!-- 顶部导航栏 -->
+    <header class="sticky top-0 z-50 bg-dark/80 backdrop-blur border-b border-royal-gold/30 shadow-lg">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <!-- Logo -->
+            <div class="flex items-center space-x-3">
+                <img src="sucai/魔塔.png" alt="魔法学院徽章" class="h-10 w-10 object-contain">
+                <h1 class="text-2xl font-magic text-royal-gold animate-glow">个人中心</h1>
+            </div>
+            
+            <!-- 导航链接 -->
+            <nav class="hidden md:flex items-center space-x-8">
+                <a href="index.html" class="text-white hover:text-royal-gold transition-colors duration-300">
+                    <i class="fas fa-home mr-2"></i>首页
+                </a>
+                <a href="论坛.html" class="text-white hover:text-royal-gold transition-colors duration-300">
+                    <i class="fas fa-comments mr-2"></i>论坛
+                </a>
+                <button id="theme-toggle" class="px-4 py-2 bg-transparent border border-royal-gold text-royal-gold rounded-lg hover:bg-royal-gold/10 transition-colors duration-300">
+                    切换主题
+                </button>
+            </nav>
+            
+            <!-- 用户区域/登录按钮 -->
+            <div id="user-area" class="flex items-center space-x-4 hidden">
+                <!-- 用户头像 -->
+                <img id="user-avatar" src="sucai/人模.png" alt="用户头像" class="h-10 w-10 rounded-full border-2 border-royal-gold cursor-pointer object-cover">
+                
+                <!-- 用户名 -->
+                <div class="flex flex-col items-end">
+                    <p id="username-display" class="font-bold text-white">用户名</p>
+                    <div class="flex space-x-2">
+                        <button id="edit-profile-btn" class="text-xs text-royal-gold hover:underline">编辑资料</button>
+                        <button id="logout-btn" class="text-xs text-gray-400 hover:text-white">退出登录</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="guest-area" class="flex items-center space-x-3">
+                <button id="login-btn" class="px-4 py-2 bg-transparent border border-royal-gold text-royal-gold rounded-lg hover:bg-royal-gold/10 transition-colors duration-300">
+                    登录
+                </button>
+                <button id="register-btn" class="px-4 py-2 bg-royal-gold text-dark font-bold rounded-lg hover:bg-royal-gold/90 transition-colors duration-300">
+                    注册
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="flex-1 container mx-auto px-4 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+            <!-- 左侧个人信息 -->
+            <div class="lg:col-span-1">
+                <div class="bg-dark rounded-xl border border-royal-gold/30 p-6 shadow-lg">
+                    <div class="flex flex-col items-center">
+                        <img id="profile-avatar" src="sucai/人模.png" alt="用户头像" class="h-32 w-32 rounded-full border-4 border-royal-gold object-cover mb-4">
+                        <h2 id="profile-username" class="text-2xl font-bold text-white mb-1">用户名</h2>
+                        <p class="text-gray-400 text-sm mb-4">魔法师</p>
+                        
+                        <div class="w-full border-t border-gray-700 pt-4">
+                            <div class="flex justify-between mb-2">
+                                <span class="text-gray-400">发布主题</span>
+                                <span id="post-count" class="text-white">0</span>
+                            </div>
+                            <div class="flex justify-between mb-2">
+                                <span class="text-gray-400">收到回复</span>
+                                <span id="reply-count" class="text-white">0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">关注数</span>
+                                <span id="following-count" class="text-white">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 右侧内容 -->
+            <div class="lg:col-span-3">
+                <!-- 我的帖子 -->
+                <div class="bg-dark rounded-xl border border-royal-gold/30 p-6 shadow-lg mb-8">
+                    <h3 class="text-xl font-bold text-white mb-6 flex items-center">
+                        <i class="fas fa-file-alt text-royal-gold mr-2"></i>我的发布
+                    </h3>
+                    
+                    <div id="my-posts" class="space-y-6">
+                        <!-- 帖子将通过JavaScript动态生成 -->
+                        <div class="text-center text-gray-400 py-10" id="no-posts-message">
+                            <i class="fas fa-edit text-4xl mb-4"></i>
+                            <p>这个人很懒，还没有发布任何东西</p>
+                            <a href="论坛.html" class="inline-block mt-4 text-royal-gold hover:underline">去论坛发帖</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-dark/80 backdrop-blur border-t border-royal-gold/30 py-8 mt-8">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <h3 class="text-xl font-magic text-royal-gold mb-4">皇族魔法学院</h3>
+                    <p class="text-gray-400 mb-4">致力于培养最优秀的魔法师，探索魔法的无限可能。</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-royal-gold transition-colors duration-300">
+                            <i class="fab fa-weibo text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-royal-gold transition-colors duration-300">
+                            <i class="fab fa-weixin text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-royal-gold transition-colors duration-300">
+                            <i class="fab fa-qq text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-white mb-4">快速链接</h3>
+                    <ul class="space-y-2">
+                        <li><a href="index.html" class="text-gray-400 hover:text-royal-gold transition-colors duration-300">返回首页</a></li>
+                        <li><a href="论坛.html" class="text-gray-400 hover:text-royal-gold transition-colors duration-300">校园论坛</a></li>
+                        <li><a href="teachers.html" class="text-gray-400 hover:text-royal-gold transition-colors duration-300">师资力量</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-white mb-4">联系我们</h3>
+                    <ul class="space-y-2">
+                        <li class="flex items-center space-x-2">
+                            <i class="fas fa-map-marker-alt text-royal-gold"></i>
+                            <span class="text-gray-400">魔法学院 - 个人中心</span>
+                        </li>
+                        <li class="flex items-center space-x-2">
+                            <i class="fas fa-envelope text-royal-gold"></i>
+                            <span class="text-gray-400">info@magicacademy.com</span>
+                        </li>
+                        <li class="flex items-center space-x-2">
+                            <i class="fas fa-phone text-royal-gold"></i>
+                            <span class="text-gray-400">+86 123 4567 8910</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="mt-8 pt-6 border-t border-gray-800 text-center text-gray-500 text-sm">
+                <p>© 2024 皇族魔法学院 版权所有 | 魔法学院校园论坛</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 更新用户界面
+            updateUserInterface();
+            
+            // 加载用户发布的帖子
+            loadUserPosts();
+            
+            // 退出登录功能
+            document.getElementById('logout-btn').addEventListener('click', function() {
+                localStorage.setItem('isLoggedIn', 'false');
+                localStorage.removeItem('username');
+                localStorage.removeItem('avatar');
+                updateUserInterface();
+                showToast('已退出登录');
+            });
+            
+            // 主题切换功能
+            const themeToggle = document.getElementById('theme-toggle');
+            const body = document.body;
+            
+            // 检查保存的主题设置
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'magic') {
+                body.classList.remove('theme-royal');
+                body.classList.add('theme-magic');
+                if (themeToggle) {
+                    themeToggle.textContent = '切换至皇族主题';
+                }
+            } else {
+                body.classList.remove('theme-magic');
+                body.classList.add('theme-royal');
+                if (themeToggle) {
+                    themeToggle.textContent = '切换至魔塔主题';
+                }
+            }
+            
+            // 主题切换事件监听
+            if (themeToggle) {
+                themeToggle.addEventListener('click', function() {
+                    if (body.classList.contains('theme-royal')) {
+                        // 切换到魔塔主题
+                        body.classList.remove('theme-royal');
+                        body.classList.add('theme-magic');
+                        this.textContent = '切换至皇族主题';
+                        localStorage.setItem('theme', 'magic');
+                    } else {
+                        // 切换到皇族主题
+                        body.classList.remove('theme-magic');
+                        body.classList.add('theme-royal');
+                        this.textContent = '切换至魔塔主题';
+                        localStorage.setItem('theme', 'royal');
+                    }
+                });
+            }
+            
+            // 更新用户界面函数
+            function updateUserInterface() {
+                const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+                const username = localStorage.getItem('username');
+                const avatar = localStorage.getItem('avatar');
+                
+                if (isLoggedIn && username) {
+                    // 显示用户区域，隐藏游客区域
+                    document.getElementById('user-area').classList.remove('hidden');
+                    document.getElementById('guest-area').classList.add('hidden');
+                    
+                    // 更新用户名和头像
+                    document.getElementById('username-display').textContent = username;
+                    document.getElementById('profile-username').textContent = username;
+                    if (avatar) {
+                        document.getElementById('user-avatar').src = avatar;
+                        document.getElementById('profile-avatar').src = avatar;
+                    }
+                } else {
+                    // 显示游客区域，隐藏用户区域
+                    document.getElementById('user-area').classList.add('hidden');
+                    document.getElementById('guest-area').classList.remove('hidden');
+                    
+                    // 只显示提示，不自动跳转，让用户可以手动返回
+                }
+            }
+            
+            // 加载用户发布的帖子
+            function loadUserPosts() {
+                const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+                const username = localStorage.getItem('username');
+                
+                if (!isLoggedIn || !username) {
+                    // 如果未登录，显示提示但不自动跳转
+                    showToast('请先登录查看个人信息');
+                    return;
+                }
+                
+                // 从localStorage获取用户发布的帖子
+                const userPosts = JSON.parse(localStorage.getItem('userPosts_' + username) || '[]');
+                const postsContainer = document.getElementById('my-posts');
+                const noPostsMessage = document.getElementById('no-posts-message');
+                
+                // 更新帖子数量
+                document.getElementById('post-count').textContent = userPosts.length;
+                
+                if (userPosts.length > 0) {
+                    // 隐藏无帖子提示
+                    noPostsMessage.classList.add('hidden');
+                    
+                    // 清空现有内容
+                    postsContainer.innerHTML = '';
+                    
+                    // 添加帖子
+                    userPosts.forEach(post => {
+                        const postElement = document.createElement('div');
+                        postElement.className = 'border-b border-gray-700 pb-4 last:border-b-0 last:pb-0';
+                        postElement.innerHTML = `
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <div class="flex items-center space-x-2 mb-2">
+                                        <span class="text-xs px-2 py-1 bg-royal-gold/20 text-royal-gold rounded">${post.category}</span>
+                                        <span class="text-xs text-gray-400">${new Date(post.time).toLocaleString()}</span>
+                                    </div>
+                                    <h4 class="text-lg font-bold text-white mb-2">${post.title}</h4>
+                                    <p class="text-gray-400 text-sm line-clamp-2 mb-3">${post.content}</p>
+                                </div>
+                                <div class="flex items-center space-x-4">
+                                    <div class="text-center">
+                                        <span class="block text-white font-bold">${post.likes || 0}</span>
+                                        <span class="text-xs text-gray-400">点赞</span>
+                                    </div>
+                                    <div class="text-center">
+                                        <span class="block text-white font-bold">${post.replies || 0}</span>
+                                        <span class="text-xs text-gray-400">回复</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex space-x-3">
+                                <button class="text-xs text-gray-400 hover:text-royal-gold" onclick="deletePost('${post.id}')">
+                                    <i class="fas fa-trash-alt mr-1"></i>删除
+                                </button>
+                            </div>
+                        `;
+                        postsContainer.appendChild(postElement);
+                    });
+                } else {
+                    // 显示无帖子提示
+                    noPostsMessage.classList.remove('hidden');
+                }
+            }
+            
+            // 显示提示信息
+            function showToast(message) {
+                // 检查是否已存在toast元素，如果有则移除
+                const existingToast = document.querySelector('.toast-notification');
+                if (existingToast) {
+                    existingToast.remove();
+                }
+                
+                // 创建toast元素
+                const toast = document.createElement('div');
+                toast.className = 'toast-notification fixed top-4 right-4 bg-royal-gold text-dark px-6 py-3 rounded-lg shadow-xl transform translate-x-full opacity-0 transition-all duration-300 z-50 font-bold';
+                toast.textContent = message;
+                document.body.appendChild(toast);
+                
+                // 显示toast
+                setTimeout(() => {
+                    toast.classList.remove('translate-x-full', 'opacity-0');
+                    toast.classList.add('translate-x-0', 'opacity-100');
+                }, 10);
+                
+                // 3秒后隐藏toast
+                setTimeout(() => {
+                    toast.classList.remove('translate-x-0', 'opacity-100');
+                    toast.classList.add('translate-x-full', 'opacity-0');
+                    
+                    // 动画结束后移除元素
+                    setTimeout(() => {
+                        if (document.body.contains(toast)) {
+                            document.body.removeChild(toast);
+                        }
+                    }, 300);
+                }, 3000);
+            }
+            
+            // 删除帖子功能
+            window.deletePost = function(postId) {
+                if (confirm('确定要删除这个主题吗？')) {
+                    const username = localStorage.getItem('username');
+                    const userPosts = JSON.parse(localStorage.getItem('userPosts_' + username) || '[]');
+                    const updatedPosts = userPosts.filter(post => post.id !== postId);
+                    localStorage.setItem('userPosts_' + username, JSON.stringify(updatedPosts));
+                    loadUserPosts();
+                    showToast('主题已删除');
+                }
+            }
+        });
+    </script>
+</body>
+</html>

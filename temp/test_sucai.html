@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试sucai文件夹</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 50px;
+            background-color: #f0f0f0;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+        }
+        .test-item {
+            margin: 20px 0;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+        }
+        img {
+            max-width: 200px;
+            max-height: 200px;
+            margin: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        code {
+            background-color: #eee;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-family: Consolas, Monaco, 'Andale Mono', monospace;
+        }
+        .success {
+            color: green;
+            font-weight: bold;
+        }
+        .error {
+            color: red;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>测试sucai文件夹引用</h1>
+        
+        <div class="test-item">
+            <h2>测试1: 直接引用sucai文件夹中的图片</h2>
+            <p>使用相对路径: <code>sucai/人模.png</code></p>
+            <img src="sucai/人模.png" alt="人模.png">
+        </div>
+        
+        <div class="test-item">
+            <h2>测试2: 引用另一个图片</h2>
+            <p>使用相对路径: <code>sucai/徽章.png</code></p>
+            <img src="sucai/徽章.png" alt="徽章.png">
+        </div>
+        
+        <div class="test-item">
+            <h2>JavaScript测试</h2>
+            <p id="js-test"></p>
+            <script>
+                // 测试JavaScript能否正确引用sucai文件夹
+                console.log('测试sucai文件夹引用');
+                console.log('当前URL:', window.location.href);
+                
+                // 创建图片对象测试加载
+                const testImage = new Image();
+                testImage.onload = function() {
+                    document.getElementById('js-test').innerHTML = '<span class="success">成功: JavaScript可以访问sucai文件夹中的图片</span>';
+                    console.log('图片加载成功:', this.src);
+                };
+                testImage.onerror = function() {
+                    document.getElementById('js-test').innerHTML = '<span class="error">失败: 无法访问sucai文件夹中的图片</span>';
+                    console.log('图片加载失败:', this.src);
+                };
+                testImage.src = 'sucai/人模.png';
+            </script>
+        </div>
+        
+        <div class="test-item">
+            <h2>文件路径信息</h2>
+            <p>当前HTML文件: <code>test_sucai.html</code></p>
+            <p>sucai文件夹相对路径: <code>./sucai/</code></p>
+            <p>sucai文件夹绝对路径: <code>F:\桌面\魔法学院\magic_academy_website\sucai\</code></p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>星空论坛 - 表白墙</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#6366f1',
+                        secondary: '#8b5cf6',
+                        accent: '#ec4899',
+                        dark: '#1e1b4b',
+                        light: '#f3f4f6'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .glass {
+                background: rgba(255, 255, 255, 0.1);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+                border: 1px solid rgba(255, 255, 255, 0.2);
+                box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            }
+            
+            .glass-dark {
+                background: rgba(30, 27, 75, 0.7);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            }
+            
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            }
+            
+            .text-shadow-lg {
+                text-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            }
+            
+            .transition-all-300 {
+                transition: all 0.3s ease;
+            }
+        }
+        
+        body {
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+        
+        .background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            transition: background-image 1s ease-in-out;
+        }
+        
+        .post-card {
+            transition: all 0.3s ease;
+        }
+        
+        .post-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .avatar {
+            transition: all 0.3s ease;
+        }
+        
+        .avatar:hover {
+            transform: scale(1.1);
+        }
+        
+        .like-button {
+            transition: all 0.2s ease;
+        }
+        
+        .like-button:hover {
+            transform: scale(1.2);
+        }
+        
+        .like-button.active {
+            color: #ec4899;
+            animation: pulse 0.5s ease;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1.2); }
+        }
+        
+        .comment-input:focus {
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3);
+        }
+        
+        .tab-button {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .tab-button.active {
+            color: #6366f1;
+            font-weight: 600;
+        }
+        
+        .tab-button.active::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: #6366f1;
+            border-radius: 2px;
+        }
+        
+        .modal {
+            transition: all 0.3s ease;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-20px);
+        }
+        
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        
+        .starfield-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+        }
+    </style>
+</head>
+<body class="font-sans text-gray-800">
+    <!-- 星空背景 -->
+    <canvas id="starfield" class="starfield-canvas"></canvas>
+    
+    <!-- 背景图片 -->
+    <div id="background" class="background" style="background-image: url('https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/77afed927df348f3a7ee241cc8206791~tplv-a9rns2rl98-image.image?rcl=20251026152625EB60E75AB1F93E86F701&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1764055612&x-signature=%2B%2FtgdyOePeBT8471LL6NmP1gVrA%3D'); background-size: cover; background-position: center;"></div>
+    
+    <!-- 导航栏 -->
+    <nav class="glass-dark glass-dark text-white-5 sticky top-0 z-50 px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center">
+            <h1 class="text-2xl font-bold text-white text-shadow-lg">星空论坛</h1>
+            <span class="ml-3 px-2 py-1 bg-primary bg-opacity-30 text-white text-xs rounded-full">表白墙</span>
+        </div>
+        
+        <div class="hidden glass space-x-6">
+            <button id="btn-home" class="tab-button active text-white hover:text-primary transition-all-300">首页</button>
+            <button id="btn-categories" class="tab-button text-white hover:text-primary transition-all-300">分类</button>
+            <button id="btn-about" class="tab-button text-white hover:text-primary transition-all-300">关于</button>
+        </div>
+        
+        <div class="flex items-center space-x-4">
+            <button id="btn-theme-background" class="px-3 py-1 bg-white bg-opacity-20 hover:bg-opacity-30 text-white rounded-full transition-all-300 flex items-center">
+                <i class="fa fa-image mr-2"></i>
+                <span>切换背景</span>
+            </button>
+            
+            <button id="btn-post" class="px-4 py-1 bg-primary hover:bg-primary/80 text-white rounded-full transition-all-300 flex items-center">
+                <i class="fa fa-plus mr-2"></i>
+                <span>发布</span>
+            </button>
+        </div>
+    </nav>
+    
+    <!-- 主内容区 -->
+    <main class="container mx-auto px-4 py-8 max-w-5xl">
+        <!-- 搜索栏 -->
+        <div class="glass rounded-xl p-4 mb-8">
+            <div class="relative">
+                <input type="text" placeholder="搜索表白内容..." class="w-full px-4 py-2 bg-gray-200 bg-white bg-opacity-10 border border-white border-opacity-20 rounded-full focus:outline-none focus:ring-2 focus:ring-primary">
+                <button class="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-300 hover:text-white">
+                    <i class="fa fa-search"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- 分类标签 -->
+        <div class="flex flex-wrap gap-2 mb-8">
+            <button class="px-4 py-2 bg-primary text-white rounded-full text-sm font-medium">全部</button>
+            <button class="px-4 py-2 bg-white bg-opacity-10 hover:bg-opacity-20 text-white rounded-full text-sm font-medium transition-all-300">暗恋</button>
+            <button class="px-4 py-2 bg-white bg-opacity-10 hover:bg-opacity-20 text-white rounded-full text-sm font-medium transition-all-300">表白</button>
+            <button class="px-4 py-2 bg-white bg-opacity-10 hover:bg-opacity-20 text-white rounded-full text-sm font-medium transition-all-300">感谢</button>
+            <button class="px-4 py-2 bg-white bg-opacity-10 hover:bg-opacity-20 text-white rounded-full text-sm font-medium transition-all-300">祝福</button>
+            <button class="px-4 py-2 bg-white bg-opacity-10 hover:bg-opacity-20 text-white rounded-full text-sm font-medium transition-all-300">寻人</button>
+        </div>
+        
+        <!-- 帖子列表 -->
+        <div id="posts-container" class="space-y-6">
+            <!-- 帖子1 -->
+            <div class="post-card glass-dark rounded-xl p-6 text-white">
+                <div class="flex items-center mb-4">
+                    <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/388674aa6823482981fe7ef3ce8003f9~tplv-a9rns2rl98-image.image?rcl=20251026152625EB60E75AB1F93E86F701&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1764055642&x-signature=iZH%2FTH3h9aJrQdgiT9sidgjqb0w%3D" alt="用户头像" class="avatar w-12 h-12 rounded-full object-cover border-2 border-white border-opacity-30">
+                    <div class="ml-4">
+                        <h3 class="font-medium">匿名用户</h3>
+                        <p class="text-xs text-gray-300">2小时前</p>
+                    </div>
+                    <div class="ml-auto">
+                        <span class="px-2 py-1 bg-primary bg-opacity-30 text-white text-xs rounded-full">表白</span>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <p class="text-lg">
+                        从第一次见到你开始，我的世界就变得不一样了。你的笑容像阳光一样温暖，每次看到你都会让我心跳加速。虽然我们并不熟悉，但我希望有一天能勇敢地告诉你我的心意。
+                    </p>
+                </div>
+                
+                <div class="flex items-center justify-between text-sm text-gray-300">
+                    <div class="flex items-center space-x-4">
+                        <button class="like-button flex items-center hover:text-white transition-all-300">
+                            <i class="fa fa-heart-o mr-1"></i>
+                            <span>42</span>
+                        </button>
+                        <button class="comment-button flex items-center hover:text-white transition-all-300">
+                            <i class="fa fa-comment-o mr-1"></i>
+                            <span>8</span>
+                        </button>
+                    </div>
+                    <button class="share-button flex items-center hover:text-white transition-all-300">
+                        <i class="fa fa-share-alt mr-1"></i>
+                        <span>分享</span>
+                    </button>
+                </div>
+                
+                <!-- 评论区 -->
+                <div class="comment-section mt-4 pt-4 border-t border-white border-opacity-10 hidden">
+                    <div class="space-y-3">
+                        <!-- 评论1 -->
+                        <div class="flex items-start">
+                            <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/11e572740d744a67ba87602ac49471bb~tplv-a9rns2rl98-image.image?rcl=20251026152625EB60E75AB1F93E86F701&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1764055631&x-signature=%2FmMXg8in9452LCkp9wa1urV3kyY%3D" alt="评论用户头像" class="w-8 h-8 rounded-full object-cover">
+                            <div class="ml-3 bg-white bg-opacity-5 rounded-lg p-3 flex-1">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="font-medium text-sm">匿名用户</h4>
+                                    <span class="text-xs text-gray-400">1小时前</span>
+                                </div>
+                                <p class="text-sm-sm mt-1">勇敢一点！支持你！</p>
+                            </div>
+                        </div>
+                        
+                        <!-- 评论2 -->
+                        <div class="flex items-start">
+                            <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/a359571efaeb4b5999de0eb9501b0601~tplv-a9rns2rl98-image.image?rcl=20251026152625EB60E75AB1F93E86F701&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1764055631&x-signature=b8E9JJ2GfUXAvajfMX8jVFjeHCU%3D" alt="评论用户头像" class="w-8 h-8 rounded-full object-cover">
+                            <div class="ml-3 bg-white bg-opacity-5 rounded-lg p-3 flex-1">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="font-medium text-sm">匿名用户</h4>
+                                    <span class="text-xs text-gray-400">30分钟前</span>
+                                </div>
+                                <p class="text-sm mt-1">加油！希望你能得到幸福！</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 评论输入框 -->
+                    <div class="mt-4 flex items-center">
+                        <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/388674aa6823482981fe7ef3ce8003f9~tplv-a9rns2rl98-image.image?rcl=20251026152625EB60E75AB1F93E86F701&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1764055642&x-signature=iZH%2FTH3h9aJrQdgiT9sidgjqb0w%3D" alt="当前用户头像" class="w-8 h-8 rounded-full object-cover">
+                        <div class="ml-3 flex-1 relative">
+                            <input type="text" placeholder="写评论..." class="comment-input w-full px-4 py-2 bg-white bg-opacity-5 border border-white border-opacity-20 rounded-full rounded-full focus:outline-none text-white">
+                            <button class="absolute right-2 top-1/2 transform -translate-y-1/2 text-primary">
+                                <i class="fa fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 帖子2 -->
+            <div class="post-card glass-dark rounded-xl p-6 text-white">
+                <div class="flex items items-center mb-4">
+                    <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/11e572740d744a67ba87602ac49471bb~tplv-a9rns2rl98-image.image?rcl=20251026152625EB60E75AB1F93E86F701&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1764055631&x-signature=%2FmMXg8in9452LCkp9wa1urV3kyY%3D" alt="用户头像" class="avatar w-12 h-12 rounded-full object-cover border-2 border-white border-opacity-30">
+                    <div class="ml-4">
+                        <h3 class="font-medium">匿名用户</h3>
+                        <p class="text-xs text-gray-300">5小时前</p>
+                    </div>
+                    <div class="ml-auto">
+                        <span class="px-2 py-1 bg-secondary bg-opacity-30 text-white text-xs rounded-full">感谢</span>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <p class="text-lg">
+                        感谢那位在图书馆帮我捡起散落书本的同学。当时我很尴尬，但你耐心地帮我一起收拾，还安慰我不要着急。虽然不知道你的名字，但你的 kindness真的让我很温暖。希望你能看到这条消息，再次谢谢你！
+                    </p>
+                </div>
+                
+                <div class="flex items-center justify-between text-sm text-gray-300">
+                    <div class="flex items-center space-x-4">
+                        <button class="like-button flex items-center hover:text-white transition-all-300">
+                            <i class="fa fa-heart-o mr-1"></i>
+                            <span>78</span>
+                        </button>
+                        <button class="comment-button flex items-center hover:text-white transition-all-300">
+                            <i class="fa fa-comment-o mr-1"></i>
+                            <span>12</span>
+                        </button>
+                    </div>
+                    <button class="share-button flex items-center hover:text-white transition-all-300">
+                        <i class="fa fa-share-alt mr-1"></i>
+                        <span>分享</span>
+                    </button>
+                </div>
+                
+                <!-- 评论区 -->
+                <div class="comment-section mt-4 pt-4 border-t border-white border-opacity-10 hidden">
+                    <div class="space-y-3">
+                        <!-- 评论1 -->
+                        <div class="flex items-start">
+                            <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/a359571efaeb4b5999de0eb9501b0601~tplv-a9rns2rl98-image.image?rcl=20251026152625EB60E75AB1F93E86F701&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1764055631&x-signature=b8E9JJ2GfUXAvajfMX8jVFjeHCU%3D" alt="评论用户头像" class="w-8 h-8 rounded-full object-cover">
+                            <div class="ml-3 bg-white bg-opacity-5 rounded-lg p-3 flex-1">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="font-medium text-sm">匿名用户</h4>
+                                    <span class="text-xs text-gray-400">4小时前</span>
+                                </div>
+                                <p class="text-sm mt-1">这就是校园里的小确幸啊！</p>
+                            </div>
+                        </div>
+                        
+                        <!-- 评论2 -->
+                        <div class="flex items-start">
+                            <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/388674aa6823482981fe7ef3ce8003f9~tplv-a9rns2rl98-image.image?rcl=20251026152625EB60E75AB1F93E86F701&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1764055642&x-signature=iZH%2FTH3h9aJrQdgiT9sidgjqb0w%3D" alt="评论用户头像" class="w-8 h-8 rounded-full object-cover">
+                            <div class="ml-3 bg-white bg-opacity-5 rounded-lg p-3 flex-1">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="font-medium text-sm">匿名用户</h4>
+                                    <span class="text-xs text-gray-400">3小时前</span>
+                                </div>
+                                <p class="text-sm mt-1">世界需要更多这样的温暖！</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 评论输入框 -->
+                    <div class="mt-4 flex items-center">
+                        <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/388674aa6823482981fe7ef3ce8003f9~tplv-a9rns2rl98-image.image?rcl=20251026152625EB60E75AB1F93E86F701&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1764055642&x-signature=iZH%2FTH3h9aJrQdgiT9sidgjqb0w%3D" alt="当前用户头像" class="w-8 h-8 rounded-full object-cover">
+                        <div class="ml-3 flex-1 relative">
+                            <input type="text" placeholder="写评论..." class="comment-input w-full px-4 py-2 bg-white bg-opacity-5 border border-white border-opacity-20 rounded-full focus:outline-none text-white">
+                            <button class="absolute right-2 top-1/2 transform -translate-y-1/2 text-primary">
+                                <i class="fa fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 帖子3 -->
+            <div class="post-card glass-dark rounded-xl p-6 text-white">
+                <div class="flex items-center mb-4">
+                    <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/a359571efaeb4b5999de0eb9501b0601~tplv-a9rns2rl98-image.image?rcl=20251026152625EB60E75AB1F93E86F701&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1764055631&x-signature=b8E9JJ2GfUXAvajfMX8jVFjeHCU%3D" alt="用户头像" class="avatar w-12 h-12 rounded-full object-cover border-2 border-white border-opacity-30">
+                    <div class="ml-4">
+                        <h3 class="font-medium">匿名用户</h3>
+                        <p class="text-xs text-gray-300">昨天</p>
+                    </div>
+                    <div class="ml-auto">
+                        <span class="px-2 py-1 bg-accent bg-opacity-30 text-white text-xs rounded-full">祝福</span>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <p class="text-lg">
+                        马上就要毕业了，感谢四年来陪伴在我身边的朋友们。是你们让我的大学生活充满了欢声笑语，一起熬夜复习，一起庆祝生日，一起分享喜怒哀乐。虽然即将各奔东西，但我们的友谊永远不会改变。祝大家前程似锦，未来可期！
+                    </p>
+                </div>
+                
+                <div class="flex items-center justify-between text-sm text-gray-300">
+                    <div class="flex items-center space-x-4">
+                        <button class="like-button flex items-center hover:text-white transition-all-300">
+                            <i class="fa fa-heart-o mr-1"></i>
+                            <span>124</span>
+                        </button>
+                        <button class="comment-button flex items-center hover:text-white transition-all-300">
+                            <i class="fa fa-comment-o mr-1"></i>
+                            <span>23</span>
+                        </button>
+                    </div>
+                    <button class="share-button flex items-center hover:text-white transition-all-300">
+                        <i class="fa fa-share-alt mr-1"></i>
+                        <span>分享</span>
+                    </button>
+                </div>
+                
+                <!-- 评论区 -->
+                <div class="comment-section mt-4 pt-4 border-t border-white border-opacity-10 hidden">
+                    <div class="space-y-3">
+                        <!-- 评论1 -->
+                        <div class="flex items-start">
+                            <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/388674aa6823482981fe7ef3ce8003f9~tplv-a9rns2rl98-image.image?rcl=20251026152625EB60E75AB1F93E86F701&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1764055642&x-signature=iZH%2FTH3h9aJrQdgiT9sidgjqb0w%3D" alt="评论用户头像" class="w-8 h-8 rounded-full object-cover">
+                            <div class="ml-3 bg-white bg-opacity-5 rounded-lg p-3 flex-1">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="font-medium text-sm">匿名用户</h4>
+                                    <span class="text-xs text-gray-400">昨天</span>
+                                </div>
+                                <p class="text-sm mt-1">毕业快乐！我们永远是朋友！</p>
+                            </div>
+                        </div>
+                        
+                        <!-- 评论2 -->
+                        <div class="flex items-start">
+                            <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/11e572740d744a67ba87602ac49471bb~tplv-a9rns2rl98-image.image?rcl=20251026152625EB60E75AB1F93E86F701&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1764055631&x-signature=%2FmMXg8in9452LCkp9wa1urV3kyY%3D" alt="评论用户头像" class="w-8 h-8 rounded-full object-cover">
+                            <div class="ml-3 bg-white bg-opacity-5 rounded-lg p-3 flex-1">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="font-medium text-sm">匿名用户</h4>
+                                    <span class="text-xs text-gray-400">昨天</span>
+                                </div>
+                                <p class="text-sm mt-1">前程似锦，未来可期！</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 评论输入框 -->
+                    <div class="mt-4 flex items-center">
+                        <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/388674aa6823482981fe7ef3ce8003f9~tplv-a9rns2rl98-image.image?rcl=20251026152625EB60E75AB1F93E86F701&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1764055642&x-signature=iZH%2FTH3h9aJrQdgiT9sidgjqb0w%3D" alt="当前用户头像" class="w-8 h-8 rounded-full object-cover">
+                        <div class="ml-3 flex-1 relative">
+                            <input type="text" placeholder="写评论..." class="comment-input w-full px-4 py-2 bg-white bg-opacity-5 border border-white border-opacity-20 rounded-full focus:outline-none text-white">
+                            <button class="absolute right-2 top-1/2 transform -translate-y-1/2 text-primary">
+                                <i class="fa fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 加载更多 -->
+        <div class="mt-8 text-center">
+            <button id="load-more" class="px-6 py-2 bg-white bg-opacity-10 hover:bg-opacity-20 text-white rounded-full transition-all-300">
+                <i class="fa fa-refresh mr-2"></i>
+                <span>加载更多</span>
+            </button>
+        </div>
+    </main>
+    
+    <!-- 发布帖子模态框 -->
+    <div id="post-modal" class="modal fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black bg-opacity-50" id="modal-overlay"></div>
+        <div class="glass-dark rounded-xl p-6 text-white max-w-md w-full mx-auto relative z-10">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl font-bold">发布表白</h2>
+                <button id="close-modal" class="text-gray-300 hover:text-white">
+                    <i class="fa fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <div class="mb-4">
+                <label class="block text-sm font-medium mb-2">选择分类</label>
+                <div class="flex flex-wrap gap-2">
+                    <button class="px-3 py-1 bg-primary text-white rounded-full text-sm">表白</button>
+                    <button class="px-3 py-1 bg-white bg-opacity-10 hover:bg-opacity-20 text-white rounded-full text-sm transition-all-300">暗恋</button>
+                    <button class="px-3 py-1 bg-white bg-opacity-10 hover:bg-opacity-20 text-white rounded-full text-sm transition-all-300">感谢</button>
+                    <button class="px-3 py-1 bg-white bg-opacity-10 hover:bg-opacity-20 text-white rounded-full text-sm transition-all-300">祝福</button>
+                    <button class="px-3 py-1 bg-white bg-opacity-10 hover:bg-opacity-20 text-white rounded-full text-sm transition-all-300">寻人</button>
+                </div>
+            </div>
+            
+            <div class="mb-4">
+                <label for="post-content" class="block text-sm font-medium mb-2">内容</label>
+                <textarea id="post-content" rows="5" class="w-full px-4 py-2 bg-white bg-opacity-5 border border-white border-opacity-20 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-white" placeholder="写下你想说的话..."></textarea>
+            </div>
+            
+            <div class="mb-6">
+                <label class="flex items-center">
+                    <input type="checkbox" class="form-checkbox h-4 w-4 text-primary bg-white bg-opacity-5 border border-white border-opacity-20 rounded" checked>
+                    <span class="ml-2 text-sm">匿名发布</span>
+                </label>
+            </div>
+            
+            <div class="flex justify-end">
+                <button id="cancel-post" class="px-4 py-2 bg-white bg-opacity-10 hover:bg-opacity-20 text-white rounded-full mr-3 transition-all-300">
+                    取消
+                </button>
+                <button id="submit-post" class="px-4 py-2 bg-primary hover:bg-primary/80 text-white rounded-full transition-all-300">
+                    发布
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 背景选择模态框 -->
+    <div id="background-modal" class="modal fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black bg-opacity-50" id="background-modal-overlay"></div>
+        <div class="glass-dark rounded-xl p-6 text-white max-w-lg w-full mx-auto relative z-10">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl font-bold">选择背景</h2>
+                <button id="close-background-modal" class="text-gray-300 hover:text-white">
+                    <i class="fa fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="background-option cursor-pointer rounded-lg overflow-hidden border-2 border-primary">
+                    <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/77afed927df348f3a7ee241cc8206791~tplv-a9rns2rl98-image.image?rcl=20251026152625EB60E75AB1F93E86F701&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1764055612&x-signature=%2B%2FtgdyOePeBT8471LL6NmP1gVrA%3D" alt="星空背景" class="w-full h-32 object-cover">
+                    <div class="p-2 text-center text-sm">星空</div>
+                </div>
+                
+                <div class="background-option cursor-pointer rounded-lg overflow-hidden border-2 border-transparent hover:border-primary transition-all-300">
+                    <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/b3c0a8301c0e4533876de7880f9f125e~tplv-a9rns2rl98-image.image?rcl=20251026152625EB60E75AB1F93E86F701&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1764055623&x-signature=IzNUrL19hicCSfAjmuaDHGbB%2BTA%3D" alt="校园背景" class="w-full h-32 object-cover">
+                    <div class="p-2 text-center text-sm">校园</div>
+                </div>
+                
+                <div class="background-option cursor-pointer rounded-lg overflow-hidden border-2 border-transparent hover:border-primary transition-all-300">
+                    <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/76f4fcd7fda441e18bdac5dbbd424a31~tplv-a9rns2rl98-image.image?rcl=20251026152625EB60E75AB1F93E86F701&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1764055612&x-signature=eh0wX4gcrMaxsp3%2BxRCS2AFjxqk%3D" alt="城市夜景背景" class="w-full h-32 object-cover">
+                    <div class="p-2 text-center text-sm">城市夜景</div>
+                </div>
+            </div>
+            
+            <div class="mt-6 flex justify-end">
+                <button id="cancel-background" class="px-4 py-2 bg-white bg-opacity-10 hover:bg-opacity-20 text-white rounded-full mr-3 transition-all-300">
+                    取消
+                </button>
+                <button id="confirm-background" class="px-4 py-2 bg-primary hover:bg-primary/80 text-white rounded-full transition-all-300">
+                    确认
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 星空背景JavaScript -->
+    <script>
+        // 获取Canvas元素和上下文
+        const canvas = document.getElementById('starfield');
+        const ctx = canvas.getContext('2d');
+        
+        // 设置Canvas尺寸为窗口大小
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        
+        // 初始化时调整Canvas尺寸
+        resizeCanvas();
+        
+        // 窗口大小改变时重新调整Canvas尺寸
+        window.addEventListener('resize', resizeCanvas);
+        
+        // 星星类
+        class Star {
+            constructor() {
+                this.reset();
+            }
+            
+            // 重置星星位置和属性
+            reset() {
+                this.x = Math.random() * 800 - 400;
+                this.y = Math.random() * 800 - 400;
+                this.z = Math.random() * 400 + 100;
+                this.brightness = Math.random() * 0.5 + 0.2;
+                this.size = this.getSize();
+                this.previousPositions = [];
+            }
+            
+            // 根据z轴位置计算星星大小
+            getSize() {
+                return Math.max(0.1, 1.5 - this.z / 100);
+            }
+            
+            // 更新星星位置
+            update(speed, mouseX, mouseY, mouseControl) {
+                this.previousPositions.push({x: this.x, y: this.y, z: this.z});
+                if (this.previousPositions.length > 5) this.previousPositions.shift();
+                
+                if (mouseControl) {
+                    const dx = mouseX * 0.001;
+                    const dy = mouseY * 0.001;
+                    this.x += dx * speed;
+                    this.y += dy * speed;
+                }
+                
+                this.z -= speed;
+                if (this.z < 1) this.reset();
+                
+                this.size = this.getSize();
+                this.brightness = Math.min(1, 0.2 + (1 - this.z / 500));
+            }
+            
+            // 绘制星星
+            draw(ctx, showTrails) {
+                const scale = 300 / this.z;
+                const x2d = this.x * scale + canvas.width / 2;
+                const y2d = this.y * scale + canvas.height / 2;
+                
+                if (showTrails && this.previousPositions.length > 1) {
+                    ctx.beginPath();
+                    ctx.moveTo(x2d, y2d);
+                    
+                    for (let i = 0; i < this.previousPositions.length; i++) {
+                        const pos = this.previousPositions[i];
+                        const trailScale = 300 / pos.z;
+                        const trailX = pos.x * trailScale + canvas.width / 2;
+                        const trailY = pos.y * trailScale + canvas.height / 2;
+                        
+                        ctx.lineTo(trailX, trailY);
+                    }
+                    
+                    ctx.strokeStyle = `rgba(255, 255, 255, ${this.brightness * 0.3})`;
+                    ctx.lineWidth = this.size * 0.5;
+                    ctx.stroke();
+                }
+                
+                ctx.beginPath();
+                ctx.arc(x2d, y2d, this.size, 0, Math.PI * 2);
+                
+                const gradient = ctx.createRadialGradient(
+                    x2d, y2d, 0,
+                    x2d, y2d, this.size
+                );
+                gradient.addColorStop(0, `rgba(255, 255, 255, ${this.brightness})`);
+                gradient.addColorStop(1, `rgba(255, 255, 255, ${this.brightness * 0.2})`);
+                
+                ctx.fillStyle = gradient;
+                ctx.fill();
+            }
+        }
+        
+        // 星空场景类
+        class Starfield {
+            constructor() {
+                this.stars = [];
+                this.speed = 3;
+                this.density = 800;
+                this.showTrails = true;
+                this.mouseControl = true;
+                this.mouseX = 0;
+                this.mouseY = 0;
+                this.lastTime = 0;
+                this.animationId = null;
+                
+                this.init();
+                this.addEventListeners();
+            }
+            
+            // 初始化星空
+            init() {
+                this.stars = [];
+                for (let i = 0; i < this.density; i++) {
+                    this.stars.push(new Star());
+                }
+            }
+            
+            // 添加事件监听器
+            addEventListeners() {
+                document.addEventListener('mousemove', (e) => {
+                    this.mouseX = e.clientX - canvas.width / 2;
+                    this.mouseY = e.clientY - canvas.height / 2;
+                });
+                
+                document.addEventListener('click', () => {
+                    this.mouseX = 0;
+                    this.mouseY = 0;
+                });
+            }
+            
+            // 更新星空
+            update(time) {
+                const deltaTime = time - this.lastTime;
+                this.lastTime = time;
+                
+                const effectiveSpeed = this.speed * (deltaTime / 16);
+                
+                for (const star of this.stars) {
+                    star.update(effectiveSpeed, this.mouseX, this.mouseY, this.mouseControl);
+                }
+            }
+            
+            // 绘制星空
+            draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                for (const star of this.stars) {
+                    star.draw(ctx, this.showTrails);
+                }
+            }
+            
+            // 动画循环
+            animate(time) {
+                this.update(time);
+                this.draw();
+                this.animationId = requestAnimationFrame(this.animate.bind(this));
+            }
+            
+            // 开始动画
+            start() {
+                this.stop();
+                this.lastTime = performance.now();
+                this.animationId = requestAnimationFrame(this.animate.bind(this));
+            }
+            
+            // 停止动画
+            stop() {
+                if (this.animationId) {
+                    cancelAnimationFrame(this.animationId);
+                    this.animationId = null;
+                }
+            }
+        }
+        
+        // 页面加载完成后初始化星空
+        window.addEventListener('DOMContentLoaded', () => {
+            const starfield = new Starfield();
+            starfield.start();
+        });
+    </script>
+    
+    <!-- 论坛功能JavaScript -->
+    <script>
+        // DOM元素
+        const postModal = document.getElementById('post-modal');
+        const modalOverlay = document.getElementById('modal-overlay');
+        const btnPost = document.getElementById('btn-post');
+        const closeModal = document.getElementById('close-modal');
+        const cancelPost = document.getElementById('cancel-post');
+        const submitPost = document.getElementById('submit-post');
+        const postContent = document.getElementById('post-content');
+        
+        const backgroundModal = document.getElementById('background-modal');
+        const backgroundModalOverlay = document.getElementById('background-modal-overlay');
+        const btnChangeBackground = document.getElementById('btn-change-background');
+        const closeBackgroundModal = document.getElementById('close-background-modal');
+        const cancelBackground = document.getElementById('cancel-background');
+        const confirmBackground = document.getElementById('confirm-background');
+        const backgroundOptions = document.querySelectorAll('.background-option');
+        const background = document.getElementById('background');
+        
+        const likeButtons = document.querySelectorAll('.like-button');
+        const commentButtons = document.querySelectorAll('.comment-button');
+        const loadMore = document.getElementById('load-more');
+        
+        // 帖子数据
+        const postsData = [
+            {
+                id: 4,
+                user: {
+                    name: '匿名用户',
+                    avatar: 'https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/388674aa6823482981fe7ef3ce8003f9~tplv-a9rns2rl98-image.image?rcl=20251026152625EB60E75AB1F93E86F701&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1764055642&x-signature=iZH%2FTH3h9aJrQdgiT9sidgjqb0w%3D'
+                },
+                time: '2天前',
+                category: '暗恋',
+                categoryColor: 'secondary',
+                content: '每天最期待的事情就是在图书馆遇到你，看着你认真学习的样子，我也会不自觉地更加努力。虽然我们从未说过话，但你已经成为了我学习的动力。希望有一天能鼓起勇气认识你。',
+                likes: 36,
+                comments: 7,
+                commentList: [
+                    {
+                        user: {
+                            name: '匿名用户',
+                            avatar: 'https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/11e572740d744a67ba87602ac49471bb~tplv-a9rns2rl98-image.image?rcl=20251026152625EB60E75AB1F93E86F701&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1764055631&x-signature=%2FmMXg8in9452LCkp9wa1urV3kyY%3D'
+                        },
+                        time: '2天前',
+                        content: '暗恋也是一种幸福，加油！'
+                    },
+                    {
+                        user: {
+                            name: '匿名用户',
+                            avatar: 'https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/a359571efaeb4b5999de0eb9501b0601~tplv-a9rns2rl98-image.image?rcl=20251026152625EB60E75AB1F93E86F701&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1764055631&x-signature=b8E9JJ2GfUXAvajfMX8jVFjeHCU%3D'
+                        },
+                        time: '1天前',
+                        content: '也许TA也在注意你呢！'
+                    }
+                ]
+            },
+            {
+                id: 5,
+                user: {
+                    name: '匿名用户',
+                    avatar: 'https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/11e572740d744a67ba87602ac49471bb~tplv-a9rns2rl98-image.image?rcl=20251026152625EB60E75AB1F93E86F701&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1764055631&x-signature=%2FmMXg8in9452LCkp9wa1urV3kyY%3D'
+                },
+                time: '3天前',
+                category: '寻人',
+                categoryColor: 'primary',
+                content: '寻找上周三在食堂帮我刷卡的那位同学。当时我的饭卡余额不足，你主动帮我刷了卡，还拒绝了我还钱的请求。如果看到这条消息，请联系我，我想把钱还给你，并当面感谢你。',
+                likes: 29,
+                comments: 5,
+                commentList: [
+                    {
+                        user: {
+                            name: '匿名用户',
+                            avatar: 'https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/388674aa6823482981fe7ef3ce8003f9~tplv-a9rns2rl98-image.image?rcl=20251026152625EB60E75AB1F93E86F701&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1764055642&x-signature=iZH%2FTH3h9aJrQdgiT9sidgjqb0w%3D'
+                        },
+                        time: '3天前',
+                        content: '好暖心的故事！'
+                    },
+                    {
+                        user: {
+                            name: '匿名用户',
+                            avatar: 'https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/a359571efaeb4b5999de0eb9501b0601~tplv-a9rns2rl98-image.image?rcl=20251026152625EB60E75AB1F93E86F701&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1764055631&x-signature=b8E9JJ2GfUXAvajfMX8jVFjeHCU%3D'
+                        },
+                        time: '2天前',
+                        content: '希望能找到那位同学！'
+                    }
+                ]
+            }
+        ];
+        
+        // 当前选中的背景
+        let selectedBackground = 0;
+        const backgroundImages = [
+            'https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/77afed927df348f3a7ee241cc8206791~tplv-a9rns2rl98-image.image?rcl=20251026152625EB60E75AB1F93E86F701&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1764055612&x-signature=%2B%2FtgdyOePeBT8471LL6NmP1gVrA%3D',
+            'https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/b3c0a8301c0e4533876de7880f9f125e~tplv-a9rns2rl98-image.image?rcl=20251026152625EB60E75AB1F93E86F701&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1764055623&x-signature=IzNUrL19hicCSfAjmuaDHGbB%2BTA%3D',
+            'https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/76f4fcd7fda441e18bdac5dbbd424a31~tplv-a9rns2rl98-image.image?rcl=20251026152625EB60E75AB1F93E86F701&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1764055612&x-signature=eh0wX4gcrMaxsp3%2BxRCS2AFjxqk%3D'
+        ];
+        
+        // 打开发布帖子模态框
+        btnPost.addEventListener('click', () => {
+            postModal.classList.add('active');
+        });
+        
+        // 关闭发布帖子模态框
+        function closePostModal() {
+            postModal.classList.remove('active');
+            postContent.value = '';
+        }
+        
+        closeModal.addEventListener('click', closePostModal);
+        modalOverlay.addEventListener('click', closePostModal);
+        cancelPost.addEventListener('click', closePostModal);
+        
+        // 发布帖子
+        submitPost.addEventListener('click', () => {
+            const content = postContent.value.trim();
+            if (content) {
+                // 获取当前用户信息
+                const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+                const username = isLoggedIn ? localStorage.getItem('username') || '匿名用户' : '匿名用户';
+                const userAvatar = isLoggedIn ? localStorage.getItem('avatar') || 'sucai/人模.png' : 'https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/388674aa6823482981fe7ef3ce8003f9~tplv-a9rns2rl98-image.image?rcl=20251026152625EB60E75AB1F93E86F701&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1764055642&x-signature=iZH%2FTH3h9aJrQdgiT9sidgjqb0w%3D';
+                
+                // 创建新帖子
+                const newPost = {
+                    id: Date.now(),
+                    user: {
+                        name: username,
+                        avatar: userAvatar
+                    },
+                    time: '刚刚',
+                    category: '表白',
+                    categoryColor: 'primary',
+                    content: content,
+                    likes: 0,
+                    comments: 0,
+                    commentList: []
+                };
+                
+                // 如果用户已登录，保存到用户个人帖子列表
+                if (isLoggedIn && username !== '匿名用户') {
+                    const userPosts = JSON.parse(localStorage.getItem('userPosts_' + username) || '[]');
+                    userPosts.unshift({
+                        id: newPost.id,
+                        title: content.length > 20 ? content.substring(0, 20) + '...' : content,
+                        content: content,
+                        category: '表白',
+                        time: new Date().toISOString(),
+                        likes: 0,
+                        replies: 0
+                    });
+                    localStorage.setItem('userPosts_' + username, JSON.stringify(userPosts));
+                }
+                
+                // 添加到帖子列表
+                const postsContainer = document.getElementById('posts-container');
+                const postElement = createPostElement(newPost);
+                postsContainer.insertBefore(postElement, postsContainer.firstChild);
+                
+                // 添加事件监听器
+                addPostEventListeners(postElement);
+                
+                // 关闭模态框
+                closePostModal();
+                
+                // 显示成功提示
+                showToast('发布成功！');
+            } else {
+                showToast('请输入内容');
+            }
+        });
+        
+        // 创建帖子元素
+        function createPostElement(post) {
+            const postElement = document.createElement('div');
+            postElement.className = 'post-card glass-dark rounded-xl p-6 text-white';
+            postElement.dataset.id = post.id;
+            
+            postElement.innerHTML = `
+                <div class="flex items-center mb-4">
+                    <img src="${post.user.avatar}" alt="用户头像" class="avatar w-12 h-12 rounded-full object-cover border-2 border-white border-opacity-30">
+                    <div class="ml-4">
+                        <h3 class="font-medium">${post.user.name}</h3>
+                        <p class="text-xs text-gray-300">${post.time}</p>
+                    </div>
+                    <div class="ml-auto">
+                        <span class="px-2 py-1 bg-${post.categoryColor} bg-opacity-30 text-white text-xs rounded-full">${post.category}</span>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <p class="text-lg">
+                        ${post.content}
+                    </p>
+                </div>
+                
+                <div class="flex items-center justify-between text-sm text-gray-300">
+                    <div class="flex items-center space-x-4">
+                        <button class="like-button flex items-center hover:text-white transition-all-300">
+                            <i class="fa fa-heart-o mr-1"></i>
+                            <span>${post.likes}</span>
+                        </button>
+                        <button class="comment-button flex items-center hover:text-white transition-all-300">
+                            <i class="fa fa-comment-o mr-1"></i>
+                            <span>${post.comments}</span>
+                        </button>
+                    </div>
+                    <button class="share-button flex items-center hover:text-white transition-all-300">
+                        <i class="fa fa-share-alt mr-1"></i>
+                        <span>分享</span>
+                    </button>
+                </div>
+                
+                <!-- 评论区 -->
+                <div class="comment-section mt-4 pt-4 border-t border-white border-opacity-10 hidden">
+                    <div class="space-y-3">
+                        ${post.commentList.map(comment => `
+                            <div class="flex items-start">
+                                <img src="${comment.user.avatar}" alt="评论用户头像" class="w-8 h-8 rounded-full object-cover">
+                                <div class="ml-3 bg-white bg-opacity-5 rounded-lg p-3 flex-1">
+                                    <div class="flex items-center justify-between">
+                                        <h4 class="font-medium text-sm">${comment.user.name}</h4>
+                                        <span class="text-xs text-gray-400">${comment.time}</span>
+                                    </div>
+                                    <p class="text-sm mt-1">${comment.content}</p>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    <!-- 评论输入框 -->
+                    <div class="mt-4 flex items-center">
+                        <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/388674aa6823482981fe7ef3ce8003f9~tplv-a9rns2rl98-image.image?rcl=20251026152625EB60E75AB1F93E86F701&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1764055642&x-signature=iZH%2FTH3h9aJrQdgiT9sidgjqb0w%3D" alt="当前用户头像" class="w-8 h-8 rounded-full object-cover">
+                        <div class="ml-3 flex-1 relative">
+                            <input type="text" placeholder="写评论..." class="comment-input w-full px-4 py-2 bg-white bg-opacity-5 border border-white border-opacity-20 rounded-full focus:outline-none text-white">
+                            <button class="absolute right-2 top-1/2 transform -translate-y-1/2 text-primary">
+                                <i class="fa fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            return postElement;
+        }
+        
+        // 添加帖子事件监听器
+        function addPostEventListeners(postElement) {
+            const likeButton = postElement.querySelector('.like-button');
+            const commentButton = postElement.querySelector('.comment-button');
+            const commentSection = postElement.querySelector('.comment-section');
+            const commentInput = postElement.querySelector('.comment-input');
+            const commentSubmit = postElement.querySelector('.comment-input + button');
+            
+            // 点赞功能
+            likeButton.addEventListener('click', () => {
+                const likeCount = likeButton.querySelector('span');
+                const likeIcon = likeButton.querySelector('i');
+                
+                if (likeButton.classList.contains('active')) {
+                    likeButton.classList.remove('active');
+                    likeIcon.className = 'fa fa-heart-o mr-1';
+                    likeCount.textContent = parseInt(likeCount.textContent) - 1;
+                } else {
+                    likeButton.classList.add('active');
+                    likeIcon.className = 'fa fa-heart mr-1';
+                    likeCount.textContent = parseInt(likeCount.textContent) + 1;
+                }
+            });
+            
+            // 评论功能
+            commentButton.addEventListener('click', () => {
+                commentSection.classList.toggle('hidden');
+                
+                if (!commentSection.classList.contains('hidden')) {
+                    commentInput.focus();
+                }
+            });
+            
+            // 提交评论
+            commentSubmit.addEventListener('click', () => {
+                submitComment(postElement, commentInput);
+            });
+            
+            // 回车提交评论
+            commentInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    submitComment(postElement, commentInput);
+                }
+            });
+        }
+        
+        // 提交评论
+        function submitComment(postElement, commentInput) {
+            const content = commentInput.value.trim();
+            if (content) {
+                const commentSection = postElement.querySelector('.comment-section');
+                const commentsContainer = commentSection.querySelector('.space-y-3');
+                const commentCount = postElement.querySelector('.comment-button span');
+                
+                // 创建新评论
+                const newComment = document.createElement('div');
+                newComment.className = 'flex items-start';
+                newComment.innerHTML = `
+                    <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/388674aa6823482981fe7ef3ce8003f9~tplv-a9rns2rl98-image.image?rcl=20251026152625EB60E75AB1F93E86F701&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1764055642&x-signature=iZH%2FTH3h9aJrQdgiT9sidgjqb0w%3D" alt="评论用户头像" class="w-8 h-8 rounded-full object-cover">
+                    <div class="ml-3 bg-white bg-opacity-5 rounded-lg p-3 flex-1">
+                        <div class="flex items-center justify-between">
+                            <h4 class="font-medium text-sm">匿名用户</h4>
+                            <span class="text-xs text-gray-400">刚刚</span>
+                        </div>
+                        <p class="text-sm mt-1">${content}</p>
+                    </div>
+                `;
+                
+                // 添加到评论列表
+                commentsContainer.appendChild(newComment);
+                
+                // 更新评论数
+                commentCount.textContent = parseInt(commentCount.textContent) + 1;
+                
+                // 清空输入框
+                commentInput.value = '';
+                
+                // 滚动到最新评论
+                commentSection.scrollTop = commentSection.scrollHeight;
+            }
+        }
+        
+        // 初始化帖子事件监听器
+        document.querySelectorAll('.post-card').forEach(postElement => {
+            addPostEventListeners(postElement);
+        });
+        
+        // 加载更多帖子
+        loadMore.addEventListener('click', () => {
+            loadMore.innerHTML = '<i class="fa fa-spinner fa-spin mr-2"></i><span>加载中...</span>';
+            
+            // 模拟加载延迟
+            setTimeout(() => {
+                const postsContainer = document.getElementById('posts-container');
+                
+                postsData.forEach(post => {
+                    const postElement = createPostElement(post);
+                    postsContainer.appendChild(postElement);
+                    addPostEventListeners(postElement);
+                });
+                
+                loadMore.innerHTML = '<i class="fa fa-check mr-2"></i><span>没有更多了</span>';
+                loadMore.disabled = true;
+                loadMore.classList.add('opacity-50', 'cursor-not-allowed');
+            }, 1500);
+        });
+        
+        // 打开背景选择模态框
+        document.getElementById('btn-change-background').addEventListener('click', () => {
+            backgroundModal.classList.add('active');
+        });
+        
+        // 关闭背景选择模态框
+        function closeBackgroundModal() {
+            backgroundModal.classList.remove('active');
+        }
+        
+        closeBackgroundModal.addEventListener('click', closeBackgroundModal);
+        backgroundModalOverlay.addEventListener('click', closeBackgroundModal);
+        cancelBackground.addEventListener('click', closeBackgroundModal);
+        
+        // 选择背景
+        backgroundOptions.forEach((option, index) => {
+            option.addEventListener('click', () => {
+                // 移除其他选项的选中状态
+                backgroundOptions.forEach(opt => {
+                    opt.classList.remove('border-primary');
+                    opt.classList.add('border-transparent');
+                });
+                
+                // 添加当前选项的选中状态
+                option.classList.remove('border-transparent');
+                option.classList.add('border-primary');
+                
+                // 更新选中的背景
+                selectedBackground = index;
+            });
+        });
+        
+        // 确认选择背景
+        confirmBackground.addEventListener('click', () => {
+            // 更新背景图片
+            background.style.backgroundImage = `url('${backgroundImages[selectedBackground]}')`;
+            
+            // 关闭模态框
+            closeBackgroundModal();
+        });
+        
+        // 显示提示消息
+        function showToast(message) {
+            // 创建提示元素
+            const toast = document.createElement('div');
+            toast.className = 'fixed bottom-4 left-1/2 transform -translate-x-1/2 bg-white bg-opacity-90 text-gray-800 px-4 py-2 rounded-lg shadow-lg z-50 transition-all-300 opacity-0 translate-y-4';
+            toast.textContent = message;
+            
+            // 添加到页面
+            document.body.appendChild(toast);
+            
+            // 显示提示
+            setTimeout(() => {
+                toast.classList.remove('opacity-0', 'translate-y-4');
+            }, 10);
+            
+            // 隐藏提示
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+                
+                // 移除元素
+                setTimeout(() => {
+                    document.body.removeChild(toast);
+                }, 300);
+            }, 3000);
+        }
+        
+        // 标签切换
+        const tabButtons = document.querySelectorAll('.tab-button');
+        tabButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                // 移除其他标签的激活状态
+                tabButtons.forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                
+                // 添加当前标签的激活状态
+                button.classList.add('active');
+                
+                // 这里可以添加标签切换的逻辑
+                const buttonId = button.id;
+                
+                if (buttonId === 'btn-about') {
+                    showToast('关于我们：星空论坛是一个匿名表白和交流的平台，让每个人都能勇敢表达自己的心意。');
+                } else if (buttonId === 'btn-categories') {
+                    showToast('分类功能即将上线，敬请期待！');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
