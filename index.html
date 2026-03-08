@@ -108,19 +108,21 @@
                 position: absolute;
                 opacity: 0.15;
                 font-size: 5rem;
-                z-index: 0;
+                z-index: -1;
                 filter: blur(1px);
                 animation: float 15s ease-in-out infinite;
+                pointer-events: none;
             }
 
             .magic-circle {
                 position: absolute;
                 border-radius: 50%;
-                z-index: 0;
+                z-index: -1;
                 opacity: 0.1;
                 background: currentColor;
                 filter: blur(50px);
                 animation: float 20s ease-in-out infinite;
+                pointer-events: none;
             }
 
             /* 校徽样式 */
@@ -303,6 +305,8 @@
                 -webkit-background-clip: text;
                 background-clip: text;
                 color: transparent;
+                -webkit-text-fill-color: transparent;
+                display: inline-block;
                 animation: gradient-animation 8s ease infinite;
             }
 
@@ -953,15 +957,14 @@
 
             .credit-step {
                 flex: 1;
-                min-width: 250px;
-                padding: 20px;
+                padding: 44px 20px 20px;
                 position: relative;
             }
 
             .step-number {
                 position: absolute;
-                top: -15px;
-                left: 20px;
+                top: 12px;
+                left: 16px;
                 width: 30px;
                 height: 30px;
                 border-radius: 50%;
@@ -1105,19 +1108,19 @@
 
         <!-- 魔法装饰元素 -->
         <div class="magic-rune" style="top: 15%; left: 5%; color: #d4af37">
-            ✧
+            &#10023;
         </div>
         <div
             class="magic-rune"
             style="top: 40%; right: 10%; color: #d4af37; animation-delay: 2s"
         >
-            ✦
+            &#10022;
         </div>
         <div
             class="magic-rune"
             style="bottom: 20%; left: 15%; color: #d4af37; animation-delay: 4s"
         >
-            ✩
+            &#10025;
         </div>
         <div
             class="magic-circle"
@@ -1168,7 +1171,7 @@
                         </li>
                         <li>
                             <a
-                                href="pages/论坛.html"
+                                href="pages/forum.html"
                                 class="nav-link forum-btn magic-button gold-border"
                                 >校园论坛</a
                             >
@@ -1200,7 +1203,7 @@
                     </li>
                     <li>
                         <a
-                            href="pages/论坛.html"
+                            href="pages/forum.html"
                             class="nav-link magic-button gold-border"
                             >校园论坛</a
                         >
@@ -1470,7 +1473,7 @@
                     <div class="magic-card house-card scroll-reveal">
                         <div class="house-image">
                             <img
-                                src="sucai/徽章.png"
+                                src="icons/badge.png"
                                 alt="格洛里安学院校徽"
                                 class="crest-image"
                             />
@@ -1505,7 +1508,7 @@
                     <div class="magic-card house-card scroll-reveal delay-2">
                         <div class="house-image">
                             <img
-                                src="sucai/魔塔.png"
+                                src="icons/badge.png"
                                 alt="魔塔校徽"
                                 class="crest-image"
                             />
@@ -1568,7 +1571,7 @@
                     <div class="magic-card scroll-reveal">
                         <div class="house-image">
                             <!-- 预留图片位置 -->
-                            <i class="fas fa-wand"></i>
+                            <i class="fas fa-hat-wizard"></i>
                         </div>
                         <div class="house-content">
                             <h3 class="house-title">基础魔法入门</h3>
@@ -1656,7 +1659,7 @@
                     <div class="magic-card scroll-reveal delay-1">
                         <div class="house-image">
                             <!-- 预留图片位置 -->
-                            <i class="fas fa-cauldron"></i>
+                            <i class="fas fa-flask"></i>
                         </div>
                         <div class="house-content">
                             <h3 class="house-title">魔药学</h3>
@@ -2165,7 +2168,7 @@
                 handleScrollReveal();
 
                 // 随机位置创建额外的魔法符文
-                const runes = ["✧", "✦", "✩", "✪", "✫", "✬", "✭", "✮", "✯"];
+                const runes = ["\u2727", "\u2726", "\u2729", "\u272A", "\u272B", "\u272C", "\u272D", "\u272E", "\u272F"];
                 const body = document.body;
 
                 for (let i = 0; i < 5; i++) {

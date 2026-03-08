@@ -1,208 +1,211 @@
-from flask import Flask, request, jsonify, send_from_directory
+from __future__ import annotations
+
 import json
-import os
-from datetime import datetime
+from datetime import datetime, timezone
+from pathlib import Path
 
-app = Flask(__name__, static_folder='.')
+from flask import Flask, jsonify, request, send_from_directory
+from werkzeug.security import check_password_hash, generate_password_hash
 
-# 数据存储文件
-USERS_FILE = 'data/users.json'
-POSTS_FILE = 'data/posts.json'
+BASE_DIR = Path(__file__).resolve().parent.parent
+DATA_DIR = BASE_DIR / "server" / "data"
+USERS_FILE = DATA_DIR / "users.json"
+POSTS_FILE = DATA_DIR / "posts.json"
 
-# 确保数据目录存在
-os.makedirs('data', exist_ok=True)
+app = Flask(__name__, static_folder=str(BASE_DIR), static_url_path="")
 
-# 初始化数据文件
-def init_data_files():
-    if not os.path.exists(USERS_FILE):
-        with open(USERS_FILE, 'w', encoding='utf-8') as f:
-            json.dump({}, f, ensure_ascii=False)
-    if not os.path.exists(POSTS_FILE):
-        with open(POSTS_FILE, 'w', encoding='utf-8') as f:
-            json.dump({}, f, ensure_ascii=False)
 
-# 读取用户数据
-def get_users():
+def init_data_files() -> None:
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    if not USERS_FILE.exists():
+        USERS_FILE.write_text("{}", encoding="utf-8")
+    if not POSTS_FILE.exists():
+        POSTS_FILE.write_text("{}", encoding="utf-8")
+
+
+def _load_json(path: Path) -> dict:
     try:
-        with open(USERS_FILE, 'r', encoding='utf-8') as f:
-            return json.load(f)
-    except:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
         return {}
 
-# 保存用户数据
-def save_users(users):
-    with open(USERS_FILE, 'w', encoding='utf-8') as f:
-        json.dump(users, f, ensure_ascii=False, indent=2)
 
-# 读取帖子数据
-def get_posts():
-    try:
-        with open(POSTS_FILE, 'r', encoding='utf-8') as f:
-            return json.load(f)
-    except:
-        return {}
+def _save_json(path: Path, data: dict) -> None:
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
 
-# 保存帖子数据
-def save_posts(posts):
-    with open(POSTS_FILE, 'w', encoding='utf-8') as f:
-        json.dump(posts, f, ensure_ascii=False, indent=2)
 
-# 注册接口
-@app.route('/api/register', methods=['POST'])
+def get_users() -> dict:
+    return _load_json(USERS_FILE)
+
+
+def save_users(users: dict) -> None:
+    _save_json(USERS_FILE, users)
+
+
+def get_posts() -> dict:
+    return _load_json(POSTS_FILE)
+
+
+def save_posts(posts: dict) -> None:
+    _save_json(POSTS_FILE, posts)
+
+
+@app.post("/api/register")
 def register():
-    data = request.json
-    username = data.get('username')
-    password = data.get('password')
-    email = data.get('email')
-    
+    data = request.get_json(silent=True) or {}
+    username = str(data.get("username", "")).strip()
+    password = str(data.get("password", ""))
+    email = str(data.get("email", "")).strip().lower()
+
     if not username or not password or not email:
-        return jsonify({'status': 'error', 'message': '缺少必要字段'}), 400
-    
+        return jsonify({"status": "error", "message": "Missing required fields"}), 400
+    if len(username) < 2 or len(username) > 32:
+        return jsonify({"status": "error", "message": "Username length must be between 2 and 32"}), 400
+    if len(password) < 6:
+        return jsonify({"status": "error", "message": "Password must be at least 6 characters"}), 400
+    if "@" not in email:
+        return jsonify({"status": "error", "message": "Invalid email format"}), 400
+
     users = get_users()
-    
-    # 检查用户名是否已存在
     if username in users:
-        return jsonify({'status': 'error', 'message': '用户名已存在'}), 400
-    
-    # 保存新用户
+        return jsonify({"status": "error", "message": "Missing required fields"}), 400
+
     users[username] = {
-        'password': password,  # 实际应用中应该加密密码
-        'email': email,
-        'created_at': datetime.now().isoformat()
+        "password_hash": generate_password_hash(password),
+        "email": email,
+        "created_at": datetime.now(timezone.utc).isoformat(),
     }
     save_users(users)
-    
-    return jsonify({'status': 'success', 'message': '注册成功'})
+    return jsonify({"status": "success", "message": "Register successful"})
 
-# 登录接口
-@app.route('/api/login', methods=['POST'])
+
+@app.post("/api/login")
 def login():
-    data = request.json
-    username = data.get('username')
-    password = data.get('password')
-    
+    data = request.get_json(silent=True) or {}
+    username = str(data.get("username", "")).strip()
+    password = str(data.get("password", ""))
+
     if not username or not password:
-        return jsonify({'status': 'error', 'message': '缺少必要字段'}), 400
-    
+        return jsonify({"status": "error", "message": "Missing required fields"}), 400
+
     users = get_users()
-    
-    # 验证用户
-    if username not in users or users[username]['password'] != password:
-        return jsonify({'status': 'error', 'message': '用户名或密码错误'}), 401
-    
+    user = users.get(username)
+    if not user:
+        return jsonify({"status": "error", "message": "Invalid username or password"}), 401
+
+    password_hash = user.get("password_hash")
+    if password_hash:
+        ok = check_password_hash(password_hash, password)
+    else:
+        ok = user.get("password") == password
+        if ok:
+            user["password_hash"] = generate_password_hash(password)
+            user.pop("password", None)
+            users[username] = user
+            save_users(users)
+
+    if not ok:
+        return jsonify({"status": "error", "message": "Invalid username or password"}), 401
+
     return jsonify({
-        'status': 'success', 
-        'message': '登录成功',
-        'user': {
-            'username': username,
-            'email': users[username]['email']
-        }
+        "status": "success",
+        "message": "Login successful",
+        "user": {"username": username, "email": user.get("email", "")},
     })
 
-# 获取帖子列表
-@app.route('/api/posts', methods=['GET'])
+
+@app.get("/api/posts")
 def get_post_list():
     posts = get_posts()
-    post_list = [{
-        'id': post_id,
-        'title': post['title'],
-        'content': post['content'],
-        'author': post['author'],
-        'created_at': post['created_at'],
-        'category': post.get('category', 'general')
-    } for post_id, post in posts.items()]
-    
-    # 按创建时间倒序排序
-    post_list.sort(key=lambda x: x['created_at'], reverse=True)
-    
-    return jsonify({'status': 'success', 'data': post_list})
+    post_list = [
+        {
+            "id": post_id,
+            "title": post.get("title", ""),
+            "content": post.get("content", ""),
+            "author": post.get("author", ""),
+            "created_at": post.get("created_at", ""),
+            "category": post.get("category", "general"),
+            "likes": int(post.get("likes", 0)),
+            "comments": post.get("comments", []),
+        }
+        for post_id, post in posts.items()
+    ]
+    post_list.sort(key=lambda x: x.get("created_at", ""), reverse=True)
+    return jsonify({"status": "success", "data": post_list})
 
-# 创建帖子
-@app.route('/api/posts', methods=['POST'])
+
+@app.post("/api/posts")
 def create_post():
-    data = request.json
-    title = data.get('title')
-    content = data.get('content')
-    author = data.get('author')
-    category = data.get('category', 'general')
-    
+    data = request.get_json(silent=True) or {}
+    title = str(data.get("title", "")).strip()
+    content = str(data.get("content", "")).strip()
+    author = str(data.get("author", "")).strip()
+    category = str(data.get("category", "general")).strip() or "general"
+
     if not title or not content or not author:
-        return jsonify({'status': 'error', 'message': '缺少必要字段'}), 400
-    
+        return jsonify({"status": "error", "message": "Missing required fields"}), 400
+    if len(title) > 120:
+        return jsonify({"status": "error", "message": "Title too long"}), 400
+
     posts = get_posts()
-    
-    # 生成帖子ID
-    post_id = f"post_{datetime.now().strftime('%Y%m%d%H%M%S')}_{len(posts) + 1}"
-    
-    # 保存新帖子
+    post_id = f"post_{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S%f')}"
     posts[post_id] = {
-        'title': title,
-        'content': content,
-        'author': author,
-        'category': category,
-        'created_at': datetime.now().isoformat(),
-        'likes': 0,
-        'comments': []
+        "title": title,
+        "content": content,
+        "author": author,
+        "category": category,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "likes": 0,
+        "comments": [],
     }
     save_posts(posts)
-    
-    return jsonify({'status': 'success', 'message': '发帖成功', 'post_id': post_id})
+    return jsonify({"status": "success", "message": "Post created", "post_id": post_id})
 
-# 获取单个帖子
-@app.route('/api/posts/<post_id>', methods=['GET'])
-def get_single_post(post_id):
+
+@app.get("/api/posts/<post_id>")
+def get_single_post(post_id: str):
     posts = get_posts()
-    
-    if post_id not in posts:
-        return jsonify({'status': 'error', 'message': '帖子不存在'}), 404
-    
-    return jsonify({'status': 'success', 'data': posts[post_id]})
+    post = posts.get(post_id)
+    if not post:
+        return jsonify({"status": "error", "message": "Post not found"}), 404
+    return jsonify({"status": "success", "data": post})
 
-# 添加评论
-@app.route('/api/posts/<post_id>/comment', methods=['POST'])
-def add_comment(post_id):
-    data = request.json
-    author = data.get('author')
-    content = data.get('content')
-    
+
+@app.post("/api/posts/<post_id>/comment")
+def add_comment(post_id: str):
+    data = request.get_json(silent=True) or {}
+    author = str(data.get("author", "")).strip()
+    content = str(data.get("content", "")).strip()
+
     if not author or not content:
-        return jsonify({'status': 'error', 'message': '缺少必要字段'}), 400
-    
+        return jsonify({"status": "error", "message": "Missing required fields"}), 400
+
     posts = get_posts()
-    
     if post_id not in posts:
-        return jsonify({'status': 'error', 'message': '帖子不存在'}), 404
-    
-    # 添加评论
+        return jsonify({"status": "error", "message": "Post not found"}), 404
+
     comment = {
-        'id': f"comment_{datetime.now().strftime('%Y%m%d%H%M%S')}_{len(posts[post_id]['comments']) + 1}",
-        'author': author,
-        'content': content,
-        'created_at': datetime.now().isoformat()
+        "id": f"comment_{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S%f')}",
+        "author": author,
+        "content": content,
+        "created_at": datetime.now(timezone.utc).isoformat(),
     }
-    posts[post_id]['comments'].append(comment)
+    posts[post_id].setdefault("comments", []).append(comment)
     save_posts(posts)
-    
-    return jsonify({'status': 'success', 'message': '评论成功'})
+    return jsonify({"status": "success", "message": "Comment added"})
 
-# 提供静态文件
-@app.route('/<path:path>')
-def serve_static(path):
-    return send_from_directory('.', path)
 
-# 根路径
-@app.route('/')
+@app.get("/")
 def index():
-    return send_from_directory('.', 'index.html')
+    return send_from_directory(BASE_DIR, "index.html")
 
-if __name__ == '__main__':
+
+@app.get("/<path:path>")
+def serve_static(path: str):
+    return send_from_directory(BASE_DIR, path)
+
+
+if __name__ == "__main__":
     init_data_files()
-    print('服务器启动成功，访问地址: http://localhost:5000')
-    print('API 接口说明:')
-    print('  POST   /api/register      - 用户注册')
-    print('  POST   /api/login         - 用户登录')
-    print('  GET    /api/posts         - 获取帖子列表')
-    print('  POST   /api/posts         - 创建帖子')
-    print('  GET    /api/posts/<id>    - 获取单个帖子')
-    print('  POST   /api/posts/<id>/comment - 添加评论')
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    print("Server started: http://localhost:5000")
+    app.run(host="0.0.0.0", port=5000, debug=True)

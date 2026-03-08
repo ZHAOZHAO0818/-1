@@ -183,7 +183,7 @@
                 <div class="flex items-center space-x-3">
                     <img
                         id="logo-image"
-                        src="sucai/徽章.png"
+                        src="../icons/badge.png"
                         alt="皇家学院徽章"
                         class="h-10 w-10 object-contain"
                     />
@@ -203,7 +203,7 @@
                 <!-- 导航链接 -->
                 <nav class="hidden md:flex items-center space-x-8">
                     <a
-                        href="index.html"
+                        href="../index.html"
                         class="text-main hover:text-accent transition-colors duration-300"
                     >
                         <i class="fas fa-home mr-2"></i>首页
@@ -215,7 +215,7 @@
                         <i class="fas fa-user-graduate mr-2"></i>师资力量
                     </a>
                     <a
-                        href="论坛.html"
+                        href="forum.html"
                         class="text-main hover:text-accent transition-colors duration-300"
                     >
                         <i class="fas fa-comments mr-2"></i>校园论坛
@@ -238,7 +238,7 @@
             >
                 <div class="container mx-auto px-4 py-3 space-y-3">
                     <a
-                        href="index.html"
+                        href="../index.html"
                         class="block py-2 text-main hover:text-accent transition-colors duration-300"
                     >
                         <i class="fas fa-home mr-2"></i>首页
@@ -250,7 +250,7 @@
                         <i class="fas fa-user-graduate mr-2"></i>师资力量
                     </a>
                     <a
-                        href="论坛.html"
+                        href="forum.html"
                         class="block py-2 text-main hover:text-accent transition-colors duration-300"
                     >
                         <i class="fas fa-comments mr-2"></i>校园论坛
@@ -305,7 +305,7 @@
                             <div class="relative">
                                 <img
                                     id="academy-image"
-                                    src="sucai/徽章.png"
+                                    src="../icons/badge.png"
                                     alt="格洛里安学院"
                                     class="w-full max-w-xs mx-auto animate-float"
                                 />
@@ -750,7 +750,7 @@
                         <ul class="space-y-2">
                             <li>
                                 <a
-                                    href="index.html"
+                                    href="../index.html"
                                     class="text-main hover:text-accent transition-colors duration-300"
                                     >首页</a
                                 >
@@ -764,7 +764,7 @@
                             </li>
                             <li>
                                 <a
-                                    href="论坛.html"
+                                    href="forum.html"
                                     class="text-main hover:text-accent transition-colors duration-300"
                                     >校园论坛</a
                                 >
@@ -824,7 +824,7 @@
                         "指导学生在专业竞赛中取得优异成绩",
                         "参与编写多本专业教材",
                     ],
-                    avatar: "https://via.placeholder.com/600x800?text=Teacher+Profile",
+                    avatar: "../icons/npc_card.jpg",
                 },
                 teacher2: {
                     name: "教师名称2",
@@ -837,7 +837,7 @@
                         "建立专业实践教学体系",
                         "培养了众多优秀毕业生",
                     ],
-                    avatar: "https://via.placeholder.com/600x800?text=Teacher+Profile",
+                    avatar: "../icons/npc_card.jpg",
                 },
                 teacher3: {
                     name: "教师名称3",
@@ -850,7 +850,7 @@
                         "建立校企合作实践基地",
                         "担任专业评审委员会成员",
                     ],
-                    avatar: "https://via.placeholder.com/600x800?text=Teacher+Profile",
+                    avatar: "../icons/npc_card.jpg",
                 },
                 teacher4: {
                     name: "教师名称4",
@@ -863,7 +863,7 @@
                         "参与制定专业人才培养方案",
                         "推动专业国际化合作",
                     ],
-                    avatar: "https://via.placeholder.com/600x800?text=Teacher+Profile",
+                    avatar: "../icons/npc_card.jpg",
                 },
                 teacher5: {
                     name: "教师名称5",
@@ -876,7 +876,7 @@
                         "获得校级教学技能大赛奖项",
                         "建立专业学习社区",
                     ],
-                    avatar: "https://via.placeholder.com/600x800?text=Teacher+Profile",
+                    avatar: "../icons/npc_card.jpg",
                 },
                 teacher6: {
                     name: "教师名称6",
@@ -889,7 +889,7 @@
                         "推动课程思政建设",
                         "建立学生支持服务体系",
                     ],
-                    avatar: "https://via.placeholder.com/600x800?text=Teacher+Profile",
+                    avatar: "../icons/npc_card.jpg",
                 },
             };
 
@@ -928,11 +928,11 @@
                     themeToggle.textContent = "切换至皇族主题";
                     mobileThemeToggle.textContent = "切换至皇族主题";
                     if (logoImage) {
-                        logoImage.src = "sucai/徽章.png";
+                        logoImage.src = "../icons/badge.png";
                         logoImage.alt = "魔塔徽章";
                     }
                     if (academyImage) {
-                        academyImage.src = "sucai/魔塔.png";
+                        academyImage.src = "../icons/badge.png";
                         academyImage.alt = "魔塔";
                     }
                     if (academyDescriptionContainer) {
@@ -957,11 +957,11 @@
                     themeToggle.textContent = "切换至魔塔主题";
                     mobileThemeToggle.textContent = "切换至魔塔主题";
                     if (logoImage) {
-                        logoImage.src = "sucai/徽章.png";
+                        logoImage.src = "../icons/badge.png";
                         logoImage.alt = "皇家学院徽章";
                     }
                     if (academyImage) {
-                        academyImage.src = "sucai/徽章.png";
+                        academyImage.src = "../icons/badge.png";
                         academyImage.alt = "格洛里安学院";
                     }
                     if (academyDescriptionContainer) {
@@ -991,11 +991,11 @@
                         mobileThemeToggle.textContent = "切换至皇族主题";
                         localStorage.setItem("theme", "magic");
                         if (logoImage) {
-                            logoImage.src = "sucai/徽章.png";
+                            logoImage.src = "../icons/badge.png";
                             logoImage.alt = "魔塔徽章";
                         }
                         if (academyImage) {
-                            academyImage.src = "sucai/魔塔.png";
+                            academyImage.src = "../icons/badge.png";
                             academyImage.alt = "魔塔";
                         }
                         if (academyDescriptionContainer) {
@@ -1021,11 +1021,11 @@
                         mobileThemeToggle.textContent = "切换至魔塔主题";
                         localStorage.setItem("theme", "royal");
                         if (logoImage) {
-                            logoImage.src = "sucai/徽章.png";
+                            logoImage.src = "../icons/badge.png";
                             logoImage.alt = "皇家学院徽章";
                         }
                         if (academyImage) {
-                            academyImage.src = "sucai/徽章.png";
+                            academyImage.src = "../icons/badge.png";
                             academyImage.alt = "格洛里安学院";
                         }
                         if (academyDescriptionContainer) {
@@ -1160,7 +1160,7 @@
                     <div class="grid md:grid-cols-2 gap-8">
                         <div>
                             <div class="relative">
-                                <img src="${teacher.avatar}" alt="${teacher.name}" class="w-full rounded-xl border-2 border-accent shadow-accent">
+                                <img src="${teacher.avatar}" alt="${teacher.name}" class="w-full h-[420px] object-cover rounded-xl border-2 border-accent shadow-accent" onerror="this.src='../icons/npc_card.jpg'">
                                 <div class="absolute top-4 left-4 bg-accent text-main px-3 py-1 rounded-full text-sm font-bold">
                                     ${teacher.category}
                                 </div>
