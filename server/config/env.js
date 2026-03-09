@@ -1,0 +1,22 @@
+﻿const path = require('path');
+const dotenv = require('dotenv');
+
+// 把 server/.env 加载到 process.env
+dotenv.config({ path: path.join(__dirname, '..', '.env') });
+
+// 统一导出后端会用到的配置，避免各文件直接散读 process.env
+const env = {
+  NODE_ENV: process.env.NODE_ENV || 'development',
+  PORT: Number(process.env.PORT) || 5000,
+  MONGODB_URI:
+    process.env.MONGODB_URI || 'mongodb://localhost:27017/magic_academy',
+  CORS_ORIGIN: process.env.CORS_ORIGIN || '*',
+  JWT_SECRET: process.env.JWT_SECRET || 'change_me_in_production',
+  JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '7d',
+  // 生产环境默认强制 HTTPS，开发环境按 REQUIRE_HTTPS 显式配置
+  REQUIRE_HTTPS:
+    String(process.env.REQUIRE_HTTPS || '').toLowerCase() === 'true' ||
+    process.env.NODE_ENV === 'production',
+};
+
+module.exports = { env };
