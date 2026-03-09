@@ -1,0 +1,1062 @@
+/* Migrated from inline styles in frontend/pages/index.html */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+                html {
+                    scroll-behavior: smooth;
+                }
+
+                body {
+                    transition: all 0.5s ease;
+                    overflow-x: hidden;
+                    font-family: 'Inter', sans-serif;
+                }
+
+                h1, h2, h3, h4, h5, h6 {
+                    font-family: 'Inter', sans-serif;
+                    transition: all 0.5s ease;
+                }
+
+                /* 魔法装饰元素 */
+                .magic-rune {
+                    position: absolute;
+                    opacity: 0.15;
+                    font-size: 5rem;
+                    z-index: 0;
+                    filter: blur(1px);
+                    animation: float 15s ease-in-out infinite;
+                }
+
+                .magic-circle {
+                    position: absolute;
+                    border-radius: 50%;
+                    z-index: 0;
+                    opacity: 0.1;
+                    background: currentColor;
+                    filter: blur(50px);
+                    animation: float 20s ease-in-out infinite;
+                }
+
+                /* 校徽样式 */
+                .crest-image {
+                    width: 200px;
+                    height: 200px;
+                    object-fit: contain;
+                    transition: transform 0.3s ease;
+                }
+
+                .house-card:hover .crest-image {
+                    transform: scale(1.1);
+                }
+
+                /* 移除性能密集型动画元素 */
+
+                /* 皇族主题 */
+                .theme-royal {
+                    background-color: #F8F5E6;
+                    color: #5D4037;
+                }
+
+                .theme-royal h1, .theme-royal h2, .theme-royal h3,
+                .theme-royal h4, .theme-royal h5, .theme-royal h6 {
+                    color: #5D4037;
+                }
+
+                .theme-royal .magic-text {
+                    background: linear-gradient(90deg, #D4AF37, #FFD700, #CD7F32, #B8860B);
+                }
+
+                .theme-royal .magic-card {
+                    background: rgba(248, 245, 230, 0.8);
+                    border: 1px solid rgba(212, 175, 55, 0.2);
+                    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+                }
+
+                .theme-royal .magic-card:hover {
+                    border: 1px solid rgba(212, 175, 55, 0.4);
+                    box-shadow: 0 20px 30px rgba(0, 0, 0, 0.1);
+                }
+
+                .theme-royal .magic-button {
+                    background: linear-gradient(90deg, #D4AF37, #FFD700);
+                    color: #5D4037;
+                }
+
+                .theme-royal .magic-button::before {
+                    background: linear-gradient(90deg, #FFD700, #D4AF37);
+                }
+
+                .theme-royal .magic-button:hover {
+                    box-shadow: 0 10px 20px rgba(212, 175, 55, 0.3);
+                }
+
+                .theme-royal .magic-input {
+                    background: rgba(255, 255, 255, 0.7);
+                    border: 1px solid rgba(212, 175, 55, 0.3);
+                    color: #333;
+                }
+
+                .theme-royal .magic-input:focus {
+                    border: 1px solid #D4AF37;
+                    box-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+                }
+
+                .theme-royal .ranking-table {
+                    background: rgba(255, 255, 255, 0.8);
+                    border: 1px solid rgba(212, 175, 55, 0.2);
+                    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+                }
+
+                .theme-royal .ranking-table th {
+                    background: linear-gradient(90deg, rgba(212, 175, 55, 0.1), rgba(139, 69, 19, 0.1));
+                    color: #8B4513;
+                }
+
+                .theme-royal .ranking-table td {
+                    color: #5D4037;
+                    border-bottom: 1px solid rgba(212, 175, 55, 0.1);
+                }
+
+                .theme-royal .nav-bg {
+                    background-color: rgba(248, 245, 230, 0.95);
+                    backdrop-filter: blur(10px);
+                    border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+                }
+
+                .theme-royal .nav-link {
+                    color: #8B4513;
+                }
+
+                .theme-royal .nav-link:hover {
+                    color: #D4AF37;
+                }
+
+                /* 魔塔主题 */
+                .theme-magic {
+                    background-color: #0F0B1D;
+                    color: #E0C3FC;
+                }
+
+                .theme-magic h1, .theme-magic h2, .theme-magic h3,
+                .theme-magic h4, .theme-magic h5, .theme-magic h6 {
+                    color: #E0C3FC;
+                }
+
+                .theme-magic .magic-text {
+                    background: linear-gradient(90deg, #9D4EDD, #C77DFF, #3A0CA3, #4CC9F0);
+                }
+
+                .theme-magic .magic-card {
+                    background: rgba(26, 20, 55, 0.8);
+                    border: 1px solid rgba(157, 78, 221, 0.2);
+                    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+                }
+
+                .theme-magic .magic-card:hover {
+                    border: 1px solid rgba(157, 78, 221, 0.4);
+                    box-shadow: 0 20px 30px rgba(0, 0, 0, 0.5);
+                }
+
+                .theme-magic .magic-button {
+                    background: linear-gradient(90deg, #9D4EDD, #3A0CA3);
+                    color: #E0C3FC;
+                }
+
+                .theme-magic .magic-button::before {
+                    background: linear-gradient(90deg, #C77DFF, #9D4EDD);
+                }
+
+                .theme-magic .magic-button:hover {
+                    box-shadow: 0 10px 20px rgba(157, 78, 221, 0.3);
+                }
+
+                .theme-magic .magic-input {
+                    background: rgba(40, 32, 80, 0.7);
+                    border: 1px solid rgba(157, 78, 221, 0.3);
+                    color: #E0C3FC;
+                }
+
+                .theme-magic .magic-input:focus {
+                    border: 1px solid #9D4EDD;
+                    box-shadow: 0 0 10px rgba(157, 78, 221, 0.3);
+                }
+
+                .theme-magic .ranking-table {
+                    background: rgba(40, 32, 80, 0.8);
+                    border: 1px solid rgba(157, 78, 221, 0.2);
+                    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+                }
+
+                .theme-magic .ranking-table th {
+                    background: linear-gradient(90deg, rgba(157, 78, 221, 0.1), rgba(58, 12, 163, 0.1));
+                    color: #C77DFF;
+                }
+
+                .theme-magic .ranking-table td {
+                    color: #E0C3FC;
+                    border-bottom: 1px solid rgba(157, 78, 221, 0.1);
+                }
+
+                .theme-magic .nav-bg {
+                    background-color: rgba(15, 11, 29, 0.95);
+                    backdrop-filter: blur(10px);
+                    border-bottom: 1px solid rgba(157, 78, 221, 0.3);
+                }
+
+                .theme-magic .nav-link {
+                    color: #C77DFF;
+                }
+
+                .theme-magic .nav-link:hover {
+                    color: #9D4EDD;
+                }
+
+            /* 通用样式 */
+            .magic-text {
+                background-size: 400% 400%;
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent;
+                animation: gradient-animation 8s ease infinite;
+            }
+
+                @keyframes gradient-animation {
+                    0% { background-position: 0% 50%; }
+                    50% { background-position: 100% 50%; }
+                    100% { background-position: 0% 50%; }
+                }
+
+                .magic-card {
+                    backdrop-filter: blur(10px);
+                    transition: all 0.3s ease;
+                    border-radius: 10px;
+                    position: relative;
+                    overflow: hidden;
+                }
+
+                /* 移除SVG背景图案，提高性能 */
+
+                .magic-card:hover {
+                    transform: translateY(-10px);
+                }
+
+                .magic-button {
+                    position: relative;
+                    overflow: hidden;
+                    transition: all 0.3s ease;
+                    font-weight: 600;
+                    border: none;
+                    z-index: 1;
+                    padding: 8px 20px;
+                    border-radius: 30px;
+                    cursor: pointer;
+                }
+
+                .magic-button::before {
+                    content: '';
+                    position: absolute;
+                    top: 0;
+                    left: -100%;
+                    width: 100%;
+                    height: 100%;
+                    transition: all 0.5s ease;
+                    z-index: -1;
+                }
+
+                .magic-button:hover::before {
+                    left: 0;
+                }
+
+                .magic-button:hover {
+                    transform: translateY(-3px);
+                }
+
+                .magic-input {
+                    transition: all 0.3s ease;
+                    padding: 10px 15px;
+                    border-radius: 8px;
+                    width: 100%;
+                }
+
+                .magic-input:focus {
+                    outline: none;
+                }
+
+                .ranking-table {
+                    width: 100%;
+                    border-collapse: separate;
+                    border-spacing: 0;
+                    backdrop-filter: blur(10px);
+                    border-radius: 10px;
+                    overflow: hidden;
+                }
+
+                .ranking-table th {
+                    padding: 15px;
+                    text-align: left;
+                    font-family: 'Cinzel', serif;
+                    font-weight: 600;
+                }
+
+                .ranking-table td {
+                    padding: 15px;
+                }
+
+                .ranking-table tr:last-child td {
+                    border-bottom: none;
+                }
+
+                .ranking-table tr:hover {
+                    transition: all 0.3s ease;
+                }
+
+                .ranking-table .rank-1 {
+                    background: linear-gradient(135deg, rgba(255, 215, 0, 0.15), transparent);
+                }
+
+                .ranking-table .rank-2 {
+                    background: linear-gradient(135deg, rgba(192, 192, 192, 0.15), transparent);
+                }
+
+                .ranking-table .rank-3 {
+                    background: linear-gradient(135deg, rgba(205, 127, 50, 0.15), transparent);
+                }
+
+                /* 导航栏样式 */
+                nav {
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    z-index: 50;
+                    transition: all 0.5s ease;
+                }
+
+                .container {
+                    width: 100%;
+                    max-width: 1200px;
+                    margin: 0 auto;
+                    padding: 0 20px;
+                }
+
+                .nav-content {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    padding: 15px 0;
+                }
+
+                .logo {
+                    display: flex;
+                    align-items: center;
+                }
+
+                /* 修复带背景图标的重叠问题 */
+                .logo-icon {
+                    width: 40px;
+                    height: 40px;
+                    border-radius: 50%;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    margin-right: 10px;
+                    position: relative;
+                    z-index: 1;
+                }
+
+                .logo-icon::after {
+                    content: '';
+                    position: absolute;
+                    top: -5px;
+                    left: -5px;
+                    right: -5px;
+                    bottom: -5px;
+                    border-radius: 50%;
+                    background: currentColor;
+                    opacity: 0.2;
+                    z-index: 0;
+                    /* 移除性能密集型动画 */
+                }
+
+                .theme-royal .logo-icon {
+                    background-color: #D4AF37;
+                    color: #D4AF37;
+                }
+
+                .theme-magic .logo-icon {
+                    background-color: #9D4EDD;
+                    color: #9D4EDD;
+                }
+
+                .logo-text {
+                    font-size: 1.5rem;
+                    color: #5D4037;
+                    font-weight: bold;
+                }
+
+                .nav-links {
+                    display: flex;
+                    list-style: none;
+                }
+
+                .nav-links li {
+                    margin-left: 25px;
+                }
+
+                .nav-link {
+                    text-decoration: none;
+                    font-weight: 500;
+                    transition: all 0.3s ease;
+                    position: relative;
+                    padding: 5px 0;
+                }
+
+                .nav-link::after {
+                    content: '';
+                    position: absolute;
+                    bottom: 0;
+                    left: 0;
+                    width: 0;
+                    height: 2px;
+                    background-color: currentColor;
+                    transition: width 0.3s ease;
+                }
+
+                .nav-link:hover::after {
+                    width: 100%;
+                }
+
+                .mobile-menu-btn {
+                    display: none;
+                    background: none;
+                    border: none;
+                    font-size: 1.5rem;
+                    cursor: pointer;
+                }
+
+                .theme-royal .mobile-menu-btn {
+                    color: #5D4037;
+                }
+
+                .theme-magic .mobile-menu-btn {
+                    color: #E0C3FC;
+                }
+
+                .mobile-menu {
+                    display: none;
+                    list-style: none;
+                    padding: 15px 0;
+                    margin: 0;
+                }
+
+                .mobile-menu li {
+                    margin-bottom: 15px;
+                }
+
+                .mobile-menu .nav-link {
+                    font-size: 1.1rem;
+                }
+
+                /* 英雄区样式 */
+                .hero {
+                    min-height: 100vh;
+                    display: flex;
+                    align-items: center;
+                    padding-top: 80px;
+                    position: relative;
+                }
+
+                .hero-content {
+                    display: flex;
+                    flex-wrap: wrap;
+                    align-items: center;
+                    padding: 50px 0;
+                }
+
+                .hero-text {
+                    flex: 1;
+                    min-width: 300px;
+                    padding-right: 30px;
+                    position: relative;
+                    z-index: 1;
+                }
+
+                .hero-title {
+                    font-size: 2.5rem;
+                    margin-bottom: 20px;
+                    position: relative;
+                }
+
+                .hero-title::after {
+                    content: '';
+                    position: absolute;
+                    bottom: -10px;
+                    left: 0;
+                    width: 60px;
+                    height: 3px;
+                }
+
+                .theme-royal .hero-title::after {
+                    background-color: #D4AF37;
+                }
+
+                .theme-magic .hero-title::after {
+                    background-color: #9D4EDD;
+                }
+
+                .hero-desc {
+                    font-size: 1.1rem;
+                    margin-bottom: 30px;
+                    line-height: 1.6;
+                }
+
+                .hero-buttons {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 15px;
+                }
+
+                .hero-image {
+                    flex: 1;
+                    min-width: 300px;
+                    display: flex;
+                    justify-content: center;
+                    position: relative;
+                }
+
+                .image-container {
+                    position: relative;
+                    width: 350px;
+                    height: 350px;
+                }
+
+                .image-placeholder {
+                    width: 350px;
+                    height: 350px;
+                    border-radius: 50%;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 4rem;
+                    animation: float 6s ease-in-out infinite, glow 2s ease-in-out infinite alternate;
+                    position: relative;
+                    overflow: hidden;
+                }
+
+                .image-placeholder {
+                    position: relative;
+                    z-index: 1;
+                }
+
+                /* 移除SVG背景图案，提高性能 */
+
+                .theme-royal .image-placeholder {
+                    background: linear-gradient(135deg, #D4AF37, #FFD700);
+                    color: white;
+                }
+
+                .theme-magic .image-placeholder {
+                    background: linear-gradient(135deg, #9D4EDD, #3A0CA3);
+                    color: white;
+                }
+
+                /* 学院介绍样式 */
+                .section {
+                    padding: 100px 0;
+                    position: relative;
+                }
+
+                .section-header {
+                    text-align: center;
+                    margin-bottom: 60px;
+                    position: relative;
+                    z-index: 1;
+                }
+
+                .section-title {
+                    font-size: 2.2rem;
+                    margin-bottom: 15px;
+                }
+
+                .section-divider {
+                    width: 80px;
+                    height: 3px;
+                    margin: 0 auto;
+                }
+
+                .theme-royal .section-divider {
+                    background-color: #D4AF37;
+                }
+
+                .theme-magic .section-divider {
+                    background-color: #9D4EDD;
+                }
+
+                .about-content {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 40px;
+                    align-items: center;
+                }
+
+                .about-image {
+                    flex: 1;
+                    min-width: 300px;
+                    height: 400px;
+                    border-radius: 10px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 5rem;
+                    position: relative;
+                    overflow: hidden;
+                }
+
+                .about-image {
+                    position: relative;
+                    z-index: 1;
+                }
+
+                /* 移除SVG背景图案，提高性能 */
+
+                .theme-royal .about-image {
+                    background: linear-gradient(135deg, rgba(212, 175, 55, 0.1), rgba(205, 127, 50, 0.1));
+                    color: #D4AF37;
+                }
+
+                .theme-magic .about-image {
+                    background: linear-gradient(135deg, rgba(157, 78, 221, 0.1), rgba(58, 12, 163, 0.1));
+                    color: #9D4EDD;
+                }
+
+                .about-text {
+                    flex: 1;
+                    min-width: 300px;
+                    position: relative;
+                    z-index: 1;
+                }
+
+                .about-title {
+                    font-size: 1.8rem;
+                    margin-bottom: 20px;
+                }
+
+                .theme-royal .about-title {
+                    color: #8B4513;
+                }
+
+                .theme-magic .about-title {
+                    color: #C77DFF;
+                }
+
+                .about-desc {
+                    margin-bottom: 30px;
+                    line-height: 1.6;
+                }
+
+                .stats-grid {
+                    display: flex;
+                    justify-content: space-around;
+                    flex-wrap: wrap;
+                    gap: 20px;
+                    margin-top: 30px;
+                }
+
+                .stat-card {
+                    flex: 1;
+                    min-width: 150px;
+                    padding: 20px;
+                    text-align: center;
+                }
+
+                .stat-icon {
+                    font-size: 2rem;
+                    margin-bottom: 10px;
+                    position: relative;
+                    z-index: 1;
+                    display: inline-block;
+                }
+
+                .theme-royal .stat-icon {
+                    color: #D4AF37;
+                }
+
+                .theme-magic .stat-icon {
+                    color: #9D4EDD;
+                }
+
+                .stat-value {
+                    font-size: 1.5rem;
+                    font-weight: bold;
+                    margin-bottom: 5px;
+                }
+
+                .stat-label {
+                    font-size: 0.9rem;
+                    opacity: 0.8;
+                }
+
+                /* 学院展示样式 */
+                .houses-grid {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+                    gap: 30px;
+                    margin-top: 40px;
+                }
+
+                .house-card {
+                    overflow: hidden;
+                }
+
+                .house-image {
+                    height: 200px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 4rem;
+                    position: relative;
+                    overflow: hidden;
+                }
+
+                .house-image {
+                    position: relative;
+                    z-index: 1;
+                }
+
+                /* 移除SVG背景图案，提高性能 */
+
+                .theme-royal .house-image {
+                    background: linear-gradient(135deg, rgba(212, 175, 55, 0.1), rgba(205, 127, 50, 0.1));
+                    color: #D4AF37;
+                }
+
+                .theme-magic .house-image {
+                    background: linear-gradient(135deg, rgba(157, 78, 221, 0.1), rgba(58, 12, 163, 0.1));
+                    color: #9D4EDD;
+                }
+
+                .house-content {
+                    padding: 20px;
+                }
+
+                .house-title {
+                    font-size: 1.5rem;
+                    margin-bottom: 10px;
+                }
+
+                .house-desc {
+                    line-height: 1.6;
+                }
+
+                /* 课程设置样式 */
+                .course-tag {
+                    display: inline-block;
+                    padding: 5px 10px;
+                    border-radius: 15px;
+                    font-size: 0.8rem;
+                    margin-right: 5px;
+                    margin-top: 5px;
+                }
+
+                .theme-royal .course-tag {
+                    background-color: rgba(212, 175, 55, 0.1);
+                    color: #8B4513;
+                }
+
+                .theme-magic .course-tag {
+                    background-color: rgba(157, 78, 221, 0.1);
+                    color: #C77DFF;
+                }
+
+                /* 学分排名样式 */
+                .ranking-section {
+                    padding: 100px 0;
+                    position: relative;
+                }
+
+                .filters {
+                    display: flex;
+                    flex-wrap: wrap;
+                    justify-content: center;
+                    gap: 10px;
+                    margin-bottom: 40px;
+                    position: relative;
+                    z-index: 1;
+                }
+
+                .filter-btn {
+                    padding: 8px 20px;
+                    border-radius: 30px;
+                    border: none;
+                    cursor: pointer;
+                    transition: all 0.3s ease;
+                    font-weight: 500;
+                }
+
+                .theme-royal .filter-btn {
+                    background-color: rgba(212, 175, 55, 0.1);
+                    color: #5D4037;
+                }
+
+                .theme-royal .filter-btn.active {
+                    background-color: #D4AF37;
+                    color: white;
+                }
+
+                .theme-magic .filter-btn {
+                    background-color: rgba(157, 78, 221, 0.1);
+                    color: #E0C3FC;
+                }
+
+                .theme-magic .filter-btn.active {
+                    background-color: #9D4EDD;
+                    color: white;
+                }
+
+                .table-container {
+                    overflow-x: auto;
+                    margin-bottom: 60px;
+                    position: relative;
+                    z-index: 1;
+                }
+
+                .charts-grid {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+                    gap: 30px;
+                }
+
+                .chart-card {
+                    padding: 20px;
+                }
+
+                .chart-title {
+                    text-align: center;
+                    margin-bottom: 20px;
+                    font-size: 1.3rem;
+                }
+
+                .chart-container {
+                    height: 300px;
+                }
+
+                /* 学分系统说明样式 */
+                .credits-system {
+                    margin-top: 60px;
+                    padding: 30px;
+                    position: relative;
+                    z-index: 1;
+                }
+
+                .credits-title {
+                    font-size: 1.5rem;
+                    margin-bottom: 20px;
+                    display: flex;
+                    align-items: center;
+                }
+
+                .credits-title i {
+                    margin-right: 10px;
+                }
+
+                .credits-steps {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 20px;
+                    margin-top: 30px;
+                }
+
+                .credit-step {
+                    flex: 1;
+                    padding: 44px 20px 20px;
+                    position: relative;
+                }
+
+                .step-number {
+                    position: absolute;
+                    top: 12px;
+                    left: 16px;
+                    width: 30px;
+                    height: 30px;
+                    border-radius: 50%;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-weight: bold;
+                    font-size: 0.9rem;
+                }
+
+                .theme-royal .step-number {
+                    background-color: #D4AF37;
+                    color: white;
+                }
+
+                .theme-magic .step-number {
+                    background-color: #9D4EDD;
+                    color: white;
+                }
+
+                /* 学校论坛按钮 */
+                .forum-btn {
+                    margin-left: 15px;
+                }
+
+                /* 页脚 */
+                footer {
+                    padding: 50px 0;
+                    margin-top: 50px;
+                    position: relative;
+                }
+
+                .footer-content {
+                    text-align: center;
+                    padding: 20px 0;
+                    border-top: 1px solid rgba(0,0,0,0.1);
+                }
+
+                .theme-magic .footer-content {
+                    border-top: 1px solid rgba(255,255,255,0.1);
+                }
+
+                /* 滚动动画 */
+                .scroll-reveal {
+                    opacity: 0;
+                    transform: translateY(30px);
+                    transition: all 0.8s ease;
+                }
+
+                .scroll-reveal.active {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+
+                .scroll-reveal.delay-1 { transition-delay: 0.1s; }
+                .scroll-reveal.delay-2 { transition-delay: 0.2s; }
+                .scroll-reveal.delay-3 { transition-delay: 0.3s; }
+                .scroll-reveal.delay-4 { transition-delay: 0.4s; }
+                .scroll-reveal.delay-5 { transition-delay: 0.5s; }
+
+                @media (max-width: 768px) {
+                    .nav-links {
+                        display: none;
+                    }
+
+                    .mobile-menu-btn {
+                        display: block;
+                    }
+
+                    .mobile-menu.active {
+                        display: block;
+                    }
+
+                    .hero-title {
+                        font-size: 2rem;
+                    }
+
+                    .hero-image {
+                        margin-top: 30px;
+                    }
+
+                    .image-placeholder {
+                        width: 250px;
+                        height: 250px;
+                        font-size: 3rem;
+                    }
+                }
+
+                /* 粒子背景容器 - 禁用显示 */
+                #particles-bg {
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                    z-index: -1;
+                    display: none; /* 隐藏粒子背景 */
+                }
+
+                /* 简洁的金色边框样式 */
+                .gold-border {
+                    border: 2px solid #DAA520;
+                    border-radius: 4px;
+                    box-shadow: 0 0 10px rgba(218, 165, 32, 0.4);
+                    transition: all 0.3s ease;
+                    background-color: transparent; /* 确保背景透明 */
+                }
+
+                /* 移除所有装饰性伪元素 */
+                .gold-border::before,
+                .gold-border::after {
+                    display: none;
+                }
+
+                /* 简化的装饰性容器 - 移除复杂装饰以提高性能 */
+                .decorative-container {
+                    position: relative;
+                    padding: 25px;
+                    margin: 20px 0;
+                    background-color: rgba(255, 255, 255, 0.02);
+                    border-radius: 8px;
+                    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+                }
+                    border-radius: 3px;
+                }
+
+                /* 简化按钮样式 */
+                .magic-button.gold-border {
+                    background-color: transparent; /* 确保按钮背景透明 */
+                    padding: 8px 16px;
+                    display: inline-block;
+                }
+
+.colleges-grid {
+                            display: flex;
+                            gap: 30px;
+                            flex-wrap: wrap;
+                            margin-top: 40px;
+                        }
+                        .college-card {
+                            flex: 1;
+                            min-width: 300px;
+                            padding: 30px;
+                            border-radius: 8px;
+                            background-color: rgba(255, 255, 255, 0.05);
+                            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+                            transition:
+                                transform 0.3s ease,
+                                box-shadow 0.3s ease;
+                        }
+                        .college-card:hover {
+                            transform: translateY(-5px);
+                            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+                        }
+                        .college-image {
+                            text-align: center;
+                            font-size: 3rem;
+                            margin-bottom: 20px;
+                            color: #daa520;
+                        }
+                        .college-title {
+                            text-align: center;
+                            margin-bottom: 20px;
+                            border-bottom: 2px solid #daa520;
+                            padding-bottom: 10px;
+                        }
+
+                        /* 双学院简介模块样式 */
+                        .academy-intro-module {
+                            padding: 30px;
+                            border-radius: 8px;
+                            background-color: rgba(218, 165, 32, 0.1);
+                            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+                            border: 1px solid rgba(218, 165, 32, 0.3);
+                        }
+
+                        @media (max-width: 768px) {
+                            .colleges-grid {
+                                flex-direction: column;
+                            }
+                            .academy-intro-module {
+                                padding: 20px;
+                            }
+                        }

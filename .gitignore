@@ -15,18 +15,18 @@ __pycache__/
 
 # Node
 node_modules/
-server/node_modules/
+backend/node_modules/
 
 # Environment files
 .env
 .env.*
 !.env.example
-server/.env
-server/.env.*
-!server/.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
 
 # Local runtime data
-server/data/
+backend/data/
 
 # Local temp artifacts
 temp/forum_inline_last.js

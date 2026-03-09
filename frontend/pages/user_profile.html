@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人中心 - 魔法学院论坛</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'royal-gold': '#D4AF37',
+                        'dark': '#0F172A',
+                        'lightDark': '#1E293B'
+                    },
+                    fontFamily: {
+                        'sans': ['Inter', 'system-ui', 'sans-serif'],
+                        'magic': ['"Ma Shan Zheng"', 'cursive']
+                    },
+                    animation: {
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                    },
+                    keyframes: {
+                        glow: {
+                            '0%': {
+                                'text-shadow': '0 0 5px #D4AF37, 0 0 10px #D4AF37',
+                            },
+                            '100%': {
+                                'text-shadow': '0 0 10px #D4AF37, 0 0 20px #D4AF37, 0 0 30px #D4AF37',
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <link rel="stylesheet" href="../assets/css/base.css" />
+    <link rel="stylesheet" href="../assets/css/theme.css" />
+    <link rel="stylesheet" href="../assets/css/components.css" />
+    <link rel="stylesheet" href="../assets/css/pages/user-profile.css" />
+</head>
+<body class="font-sans min-h-screen flex flex-col theme-royal">
+    <!-- 顶部导航栏 -->
+    <header class="sticky top-0 z-50 bg-dark/80 backdrop-blur border-b border-royal-gold/30 shadow-lg">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <!-- Logo -->
+            <div class="flex items-center space-x-3">
+                <img src="../assets/icons/badge.png" alt="魔法学院徽章" class="h-10 w-10 object-contain">
+                <h1 class="text-2xl font-magic text-royal-gold animate-glow">个人中心</h1>
+            </div>
+            
+            <!-- 导航链接 -->
+            <nav class="hidden md:flex items-center space-x-8">
+                <a href="index.html" class="text-white hover:text-royal-gold transition-colors duration-300">
+                    <i class="fas fa-home mr-2"></i>首页
+                </a>
+                <a href="forum.html" class="text-white hover:text-royal-gold transition-colors duration-300">
+                    <i class="fas fa-comments mr-2"></i>论坛
+                </a>
+                <button id="theme-toggle" class="px-4 py-2 bg-transparent border border-royal-gold text-royal-gold rounded-lg hover:bg-royal-gold/10 transition-colors duration-300">
+                    切换主题
+                </button>
+            </nav>
+            
+            <!-- 用户区域/登录按钮 -->
+            <div id="user-area" class="flex items-center space-x-4 hidden">
+                <!-- 用户头像 -->
+                <img id="user-avatar" src="../assets/icons/badge.png" alt="用户头像" class="h-10 w-10 rounded-full border-2 border-royal-gold cursor-pointer object-cover">
+                
+                <!-- 用户名 -->
+                <div class="flex flex-col items-end">
+                    <p id="username-display" class="font-bold text-white">用户名</p>
+                    <div class="flex space-x-2">
+                        <button id="edit-profile-btn" class="text-xs text-royal-gold hover:underline">编辑资料</button>
+                        <button id="logout-btn" class="text-xs text-gray-400 hover:text-white">退出登录</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="guest-area" class="flex items-center space-x-3">
+                <button id="login-btn" class="px-4 py-2 bg-transparent border border-royal-gold text-royal-gold rounded-lg hover:bg-royal-gold/10 transition-colors duration-300">
+                    登录
+                </button>
+                <button id="register-btn" class="px-4 py-2 bg-royal-gold text-dark font-bold rounded-lg hover:bg-royal-gold/90 transition-colors duration-300">
+                    注册
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="flex-1 container mx-auto px-4 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+            <!-- 左侧个人信息 -->
+            <div class="lg:col-span-1">
+                <div class="bg-dark rounded-xl border border-royal-gold/30 p-6 shadow-lg">
+                    <div class="flex flex-col items-center">
+                        <img id="profile-avatar" src="../assets/icons/badge.png" alt="用户头像" class="h-32 w-32 rounded-full border-4 border-royal-gold object-cover mb-4">
+                        <h2 id="profile-username" class="text-2xl font-bold text-white mb-1">用户名</h2>
+                        <p class="text-gray-400 text-sm mb-4">魔法师</p>
+                        
+                        <div class="w-full border-t border-gray-700 pt-4">
+                            <div class="flex justify-between mb-2">
+                                <span class="text-gray-400">发布主题</span>
+                                <span id="post-count" class="text-white">0</span>
+                            </div>
+                            <div class="flex justify-between mb-2">
+                                <span class="text-gray-400">收到回复</span>
+                                <span id="reply-count" class="text-white">0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">关注数</span>
+                                <span id="following-count" class="text-white">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 右侧内容 -->
+            <div class="lg:col-span-3">
+                <!-- 我的帖子 -->
+                <div class="bg-dark rounded-xl border border-royal-gold/30 p-6 shadow-lg mb-8">
+                    <h3 class="text-xl font-bold text-white mb-6 flex items-center">
+                        <i class="fas fa-file-alt text-royal-gold mr-2"></i>我的发布
+                    </h3>
+                    
+                    <div id="my-posts" class="space-y-6">
+                        <!-- 帖子将通过JavaScript动态生成 -->
+                        <div class="text-center text-gray-400 py-10" id="no-posts-message">
+                            <i class="fas fa-edit text-4xl mb-4"></i>
+                            <p>这个人很懒，还没有发布任何东西</p>
+                            <a href="forum.html" class="inline-block mt-4 text-royal-gold hover:underline">去论坛发帖</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-dark/80 backdrop-blur border-t border-royal-gold/30 py-8 mt-8">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <h3 class="text-xl font-magic text-royal-gold mb-4">皇族魔法学院</h3>
+                    <p class="text-gray-400 mb-4">致力于培养最优秀的魔法师，探索魔法的无限可能。</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-royal-gold transition-colors duration-300">
+                            <i class="fab fa-weibo text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-royal-gold transition-colors duration-300">
+                            <i class="fab fa-weixin text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-royal-gold transition-colors duration-300">
+                            <i class="fab fa-qq text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-white mb-4">快速链接</h3>
+                    <ul class="space-y-2">
+                        <li><a href="index.html" class="text-gray-400 hover:text-royal-gold transition-colors duration-300">返回首页</a></li>
+                        <li><a href="forum.html" class="text-gray-400 hover:text-royal-gold transition-colors duration-300">校园论坛</a></li>
+                        <li><a href="teachers.html" class="text-gray-400 hover:text-royal-gold transition-colors duration-300">师资力量</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-white mb-4">联系我们</h3>
+                    <ul class="space-y-2">
+                        <li class="flex items-center space-x-2">
+                            <i class="fas fa-map-marker-alt text-royal-gold"></i>
+                            <span class="text-gray-400">魔法学院 - 个人中心</span>
+                        </li>
+                        <li class="flex items-center space-x-2">
+                            <i class="fas fa-envelope text-royal-gold"></i>
+                            <span class="text-gray-400">info@magicacademy.com</span>
+                        </li>
+                        <li class="flex items-center space-x-2">
+                            <i class="fas fa-phone text-royal-gold"></i>
+                            <span class="text-gray-400">+86 123 4567 8910</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="mt-8 pt-6 border-t border-gray-800 text-center text-gray-500 text-sm">
+                <p>© 2024 皇族魔法学院 版权所有 | 魔法学院校园论坛</p>
+            </div>
+        </div>
+    </footer>
+
+    
+    <script src="../assets/js/pages/user-profile-page.js"></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+/* Migrated from inline styles in frontend/pages/user_profile.html */
+
+@layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .scrollbar-thin::-webkit-scrollbar {
+                width: 4px;
+            }
+            .scrollbar-thin::-webkit-scrollbar-track {
+                background: transparent;
+            }
+            .scrollbar-thin::-webkit-scrollbar-thumb {
+                background: rgba(212, 175, 55, 0.5);
+                border-radius: 2px;
+            }
+            .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+                background: rgba(212, 175, 55, 0.8);
+            }
+        }
+
+        /* 全局样式 */
+        body.theme-royal {
+            background-color: #5D4037;
+            color: #FFF8E1;
+        }
+
+        body.theme-magic {
+            background-color: #2D1B69;
+            color: #FFFFFF;
+        }

@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>师资力量 - 格洛里安学院</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link
+            href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css"
+            rel="stylesheet"
+        />
+        <script>
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        colors: {
+                            royalGold: "#D4AF37",
+                            royalDark: "#0a0a1a",
+                            royalLight: "#f5f5dc",
+                            magicPurple: "#8A2BE2",
+                            magicDark: "#1a0a33",
+                            magicLight: "#E0C3FC",
+                        },
+                        fontFamily: {
+                            magic: [
+                                '"Ma Shan Zheng"',
+                                '"ZCOOL XiaoWei"',
+                                "serif",
+                            ],
+                        },
+                        animation: {
+                            glow: "glow 2s ease-in-out infinite alternate",
+                            float: "float 6s ease-in-out infinite",
+                            "fade-in": "fadeIn 0.5s ease-in",
+                            "slide-in": "slideIn 0.8s ease-out",
+                        },
+                        keyframes: {
+                            glow: {
+                                "0%": {
+                                    "text-shadow":
+                                        "0 0 5px #D4AF37, 0 0 10px #D4AF37",
+                                },
+                                "100%": {
+                                    "text-shadow":
+                                        "0 0 10px #D4AF37, 0 0 20px #D4AF37, 0 0 30px #D4AF37",
+                                },
+                            },
+                            float: {
+                                "0%, 100%": { transform: "translateY(0)" },
+                                "50%": { transform: "translateY(-20px)" },
+                            },
+                            fadeIn: {
+                                "0%": { opacity: "0" },
+                                "100%": { opacity: "1" },
+                            },
+                            slideIn: {
+                                "0%": {
+                                    transform: "translateY(50px)",
+                                    opacity: "0",
+                                },
+                                "100%": {
+                                    transform: "translateY(0)",
+                                    opacity: "1",
+                                },
+                            },
+                        },
+                    },
+                },
+            };
+        </script>
+        
+        <link rel="stylesheet" href="../assets/css/base.css" />
+    <link rel="stylesheet" href="../assets/css/theme.css" />
+    <link rel="stylesheet" href="../assets/css/components.css" />
+    <link rel="stylesheet" href="../assets/css/pages/teachers.css" />
+</head>
+    <body class="font-sans min-h-screen flex flex-col theme-royal">
+        <!-- 顶部导航栏 -->
+        <header
+            class="sticky top-0 z-50 bg-main/90 backdrop-blur border-b border-accent shadow-lg"
+        >
+            <div
+                class="container mx-auto px-4 py-3 flex justify-between items-center"
+            >
+                <!-- Logo -->
+                <div class="flex items-center space-x-3">
+                    <img
+                        id="logo-image"
+                        src="../assets/icons/badge.png"
+                        alt="皇家学院徽章"
+                        class="h-10 w-10 object-contain"
+                    />
+                    <h1 class="text-2xl font-magic text-accent animate-glow">
+                        皇族魔法学院
+                    </h1>
+                </div>
+
+                <!-- 主题切换按钮 -->
+                <button
+                    id="theme-toggle"
+                    class="hidden md:block px-4 py-2 rounded-full border-2 border-accent text-accent hover:bg-accent/10 transition-colors duration-300"
+                >
+                    切换至魔塔主题
+                </button>
+
+                <!-- 导航链接 -->
+                <nav class="hidden md:flex items-center space-x-8">
+                    <a
+                        href="index.html"
+                        class="text-main hover:text-accent transition-colors duration-300"
+                    >
+                        <i class="fas fa-home mr-2"></i>首页
+                    </a>
+                    <a
+                        href="teachers.html"
+                        class="text-accent font-bold transition-colors duration-300"
+                    >
+                        <i class="fas fa-user-graduate mr-2"></i>师资力量
+                    </a>
+                    <a
+                        href="forum.html"
+                        class="text-main hover:text-accent transition-colors duration-300"
+                    >
+                        <i class="fas fa-comments mr-2"></i>校园论坛
+                    </a>
+                </nav>
+
+                <!-- 移动端菜单按钮 -->
+                <button
+                    id="mobile-menu-btn"
+                    class="md:hidden text-accent text-2xl"
+                >
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+
+            <!-- 移动端导航菜单 -->
+            <div
+                id="mobile-menu"
+                class="hidden md:hidden bg-main/95 backdrop-blur border-t border-accent"
+            >
+                <div class="container mx-auto px-4 py-3 space-y-3">
+                    <a
+                        href="index.html"
+                        class="block py-2 text-main hover:text-accent transition-colors duration-300"
+                    >
+                        <i class="fas fa-home mr-2"></i>首页
+                    </a>
+                    <a
+                        href="teachers.html"
+                        class="block py-2 text-accent font-bold transition-colors duration-300"
+                    >
+                        <i class="fas fa-user-graduate mr-2"></i>师资力量
+                    </a>
+                    <a
+                        href="forum.html"
+                        class="block py-2 text-main hover:text-accent transition-colors duration-300"
+                    >
+                        <i class="fas fa-comments mr-2"></i>校园论坛
+                    </a>
+                    <button
+                        id="mobile-theme-toggle"
+                        class="w-full py-2 rounded-full border-2 border-accent text-accent hover:bg-accent/10 transition-colors duration-300"
+                    >
+                        切换至魔塔主题
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主内容区 -->
+        <main class="flex-1 container mx-auto px-4 py-8">
+            <!-- 页面标题 -->
+            <div class="text-center mb-12 animate-fade-in">
+                <h2 class="text-4xl md:text-5xl font-magic text-accent mb-4">
+                    师资力量
+                </h2>
+                <p class="text-xl text-main max-w-3xl mx-auto">
+                    探索皇族魔法学院的悠久历史和杰出教师团队
+                </p>
+            </div>
+
+            <!-- 内容切换选项卡 -->
+            <div class="mb-10">
+                <div class="flex flex-wrap justify-center gap-4">
+                    <button
+                        class="tab-btn active px-6 py-3 rounded-full border-2 border-accent bg-accent text-main font-bold transition-all duration-300"
+                        data-tab="history"
+                    >
+                        学院历史
+                    </button>
+                    <button
+                        class="tab-btn px-6 py-3 rounded-full border-2 border-accent text-accent hover:bg-accent/10 transition-all duration-300"
+                        data-tab="teachers"
+                    >
+                        教师团队
+                    </button>
+                </div>
+            </div>
+
+            <!-- 学院历史内容 -->
+            <div id="history-content" class="tab-content">
+                <div
+                    class="bg-card bg-opacity-80 backdrop-blur rounded-2xl p-8 border-2 border-accent shadow-accent mb-12"
+                >
+                    <div class="grid md:grid-cols-3 gap-8 items-center">
+                        <div class="md:col-span-1">
+                            <div class="relative">
+                                <img
+                                    id="academy-image"
+                                    src="../assets/icons/badge.png"
+                                    alt="格洛里安学院"
+                                    class="w-full max-w-xs mx-auto animate-float"
+                                />
+                                <div
+                                    class="absolute -top-3 -left-3 w-10 h-10 bg-accent rounded-full opacity-50 animate-pulse"
+                                ></div>
+                                <div
+                                    class="absolute -bottom-3 -right-3 w-10 h-10 bg-accent rounded-full opacity-50 animate-pulse delay-300"
+                                ></div>
+                            </div>
+                        </div>
+                        <div class="md:col-span-2">
+                            <h3
+                                id="academy-title"
+                                class="text-2xl font-bold text-accent mb-4"
+                            >
+                                格洛里安学院的起源
+                            </h3>
+                            <div id="academy-description">
+                                <p class="text-main mb-4">
+                                    无论从环境，设施还是教学质量都首屈一指的以召唤学/魔咒学/语言学为名誉科目的顶尖学院。为了给学生提供优秀的学习环境，主校区坐落于（岛屿名称），依靠数量庞大的传送阵沟通各方，在理论课程之余也会定期为学生提供模拟环境/地下迷宫/保密遗迹等丰富的实践课程。
+                                </p>
+                                <p class="text-main mb-4">
+                                    对于学生质量的要求极高，在家境/天赋/品行上都有严格的审核制度，整体氛围可以称得上微缩的贵族社会，在这里的一举一动甚至可以牵动国家政坛。
+                                </p>
+                                <p class="text-main mb-4">
+                                    如若前来，请您再度审视自己以保证自己是否达到招生标准。
+                                </p>
+                                <p class="text-main">
+                                    当然，如果您确实足够优秀，格洛里安也并非没有特殊渠道的先例，详情请使用水晶联系招生办，定好时间再面议。
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-8 mb-12">
+                    <div
+                        class="bg-card bg-opacity-80 backdrop-blur rounded-2xl p-6 border-2 border-accent shadow-accent card-hover"
+                    >
+                        <h4
+                            class="text-xl font-bold text-accent mb-3 flex items-center"
+                        >
+                            <i class="fas fa-book-open mr-2"></i>学院发展历程
+                        </h4>
+                        <ul class="space-y-3 text-main">
+                            <li class="flex items-start">
+                                <span
+                                    class="bg-accent text-main w-8 h-8 rounded-full flex items-center justify-center mr-3 flex-shrink-0"
+                                    >1</span
+                                >
+                                <span
+                                    >1032年 -
+                                    学院正式成立，招收第一批50名学生</span
+                                >
+                            </li>
+                            <li class="flex items-start">
+                                <span
+                                    class="bg-accent text-main w-8 h-8 rounded-full flex items-center justify-center mr-3 flex-shrink-0"
+                                    >2</span
+                                >
+                                <span
+                                    >1250年 -
+                                    学院经历第一次扩建，增加了图书馆和魔药学院</span
+                                >
+                            </li>
+                            <li class="flex items-start">
+                                <span
+                                    class="bg-accent text-main w-8 h-8 rounded-full flex items-center justify-center mr-3 flex-shrink-0"
+                                    >3</span
+                                >
+                                <span
+                                    >1582年 -
+                                    皇家魔法协会正式承认学院为官方魔法教育机构</span
+                                >
+                            </li>
+                            <li class="flex items-start">
+                                <span
+                                    class="bg-accent text-main w-8 h-8 rounded-full flex items-center justify-center mr-3 flex-shrink-0"
+                                    >4</span
+                                >
+                                <span
+                                    >1890年 -
+                                    学院经历第二次大规模扩建，现代化教学设施开始引入</span
+                                >
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div
+                        class="bg-card bg-opacity-80 backdrop-blur rounded-2xl p-6 border-2 border-accent shadow-accent card-hover"
+                    >
+                        <h4
+                            class="text-xl font-bold text-accent mb-3 flex items-center"
+                        >
+                            <i class="fas fa-trophy mr-2"></i>学院成就与荣誉
+                        </h4>
+                        <ul class="space-y-3 text-main">
+                            <li class="flex items-start">
+                                <span class="text-accent mr-3"
+                                    ><i class="fas fa-medal"></i
+                                ></span>
+                                <span
+                                    >培养了超过10,000名优秀魔法师，其中包括127位魔法大师</span
+                                >
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-accent mr-3"
+                                    ><i class="fas fa-medal"></i
+                                ></span>
+                                <span
+                                    >在国际魔法大赛中获得38次团体冠军，个人冠军212人次</span
+                                >
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-accent mr-3"
+                                    ><i class="fas fa-medal"></i
+                                ></span>
+                                <span
+                                    >拥有世界上最大的魔法图书馆，藏书超过100万册</span
+                                >
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-accent mr-3"
+                                    ><i class="fas fa-medal"></i
+                                ></span>
+                                <span
+                                    >发明创造了450多种新型魔法咒语和魔法道具</span
+                                >
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div
+                    class="bg-card bg-opacity-80 backdrop-blur rounded-2xl p-8 border-2 border-accent shadow-accent"
+                >
+                    <h3 class="text-2xl font-bold text-accent mb-4">
+                        学院现状
+                    </h3>
+                    <p class="text-main mb-6">
+                        如今，皇族魔法学院已经发展成为一所拥有完整教育体系的综合性魔法学府。学院设有四大分院：元素魔法学院、炼金与魔药学院、预言与占卜学院以及魔法防御学院。每年招收来自世界各地的优秀魔法学徒，致力于培养德才兼备的新一代魔法师。
+                    </p>
+                    <div
+                        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+                    >
+                        <div class="text-center p-4 bg-main/20 rounded-xl">
+                            <div class="text-4xl font-bold text-accent mb-2">
+                                5,200+
+                            </div>
+                            <div class="text-main">在校学生</div>
+                        </div>
+                        <div class="text-center p-4 bg-main/20 rounded-xl">
+                            <div class="text-4xl font-bold text-accent mb-2">
+                                286
+                            </div>
+                            <div class="text-main">教职工</div>
+                        </div>
+                        <div class="text-center p-4 bg-main/20 rounded-xl">
+                            <div class="text-4xl font-bold text-accent mb-2">
+                                36
+                            </div>
+                            <div class="text-main">专业课程</div>
+                        </div>
+                        <div class="text-center p-4 bg-main/20 rounded-xl">
+                            <div class="text-4xl font-bold text-accent mb-2">
+                                98%
+                            </div>
+                            <div class="text-main">就业率</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 教师团队内容 -->
+            <div id="teachers-content" class="tab-content">
+                <!-- 教师筛选 -->
+                <div class="mb-8 flex flex-wrap justify-center gap-3">
+                    <button
+                        class="teacher-filter-btn active px-4 py-2 rounded-full border border-accent text-accent hover:bg-accent/10 transition-colors duration-300"
+                        data-filter="all"
+                    >
+                        全部教师
+                    </button>
+                    <button
+                        class="teacher-filter-btn px-4 py-2 rounded-full border border-accent text-accent hover:bg-accent/10 transition-colors duration-300"
+                        data-filter="elemental"
+                    >
+                        元素魔法
+                    </button>
+                    <button
+                        class="teacher-filter-btn px-4 py-2 rounded-full border border-accent text-accent hover:bg-accent/10 transition-colors duration-300"
+                        data-filter="alchemy"
+                    >
+                        炼金与魔药
+                    </button>
+                    <button
+                        class="teacher-filter-btn px-4 py-2 rounded-full border border-accent text-accent hover:bg-accent/10 transition-colors duration-300"
+                        data-filter="divination"
+                    >
+                        预言与占卜
+                    </button>
+                    <button
+                        class="teacher-filter-btn px-4 py-2 rounded-full border border-accent text-accent hover:bg-accent/10 transition-colors duration-300"
+                        data-filter="defense"
+                    >
+                        魔法防御
+                    </button>
+                </div>
+
+                <!-- 教师列表 -->
+                <div
+                    class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12"
+                >
+                    <!-- 教师卡片1 -->
+                    <div
+                        class="teacher-card bg-card bg-opacity-80 backdrop-blur rounded-2xl border-2 border-accent shadow-accent overflow-hidden card-hover"
+                        data-category="elemental"
+                    >
+                        <div
+                            class="relative cursor-pointer"
+                            onclick="showTeacherProfile('teacher1')"
+                        >
+                            <img
+                                src="https://via.placeholder.com/600x800?text=Teacher+Profile"
+                                alt="教师名称1"
+                                class="w-full h-80 object-cover"
+                            />
+                            <div
+                                class="absolute inset-0 bg-gradient-to-t from-main/80 to-transparent flex items-end p-6"
+                            >
+                                <div>
+                                    <h4 class="text-xl font-bold text-accent">
+                                        教师名称1
+                                    </h4>
+                                    <p class="text-main">学院专业课程讲师</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 教师卡片2 -->
+                    <div
+                        class="teacher-card bg-card bg-opacity-80 backdrop-blur rounded-2xl border-2 border-accent shadow-accent overflow-hidden card-hover"
+                        data-category="alchemy"
+                    >
+                        <div
+                            class="relative cursor-pointer"
+                            onclick="showTeacherProfile('teacher2')"
+                        >
+                            <img
+                                src="https://via.placeholder.com/600x800?text=Teacher+Profile"
+                                alt="教师名称2"
+                                class="w-full h-80 object-cover"
+                            />
+                            <div
+                                class="absolute inset-0 bg-gradient-to-t from-main/80 to-transparent flex items-end p-6"
+                            >
+                                <div>
+                                    <h4 class="text-xl font-bold text-accent">
+                                        教师名称2
+                                    </h4>
+                                    <p class="text-main">学院专业课程讲师</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 教师卡片3 -->
+                    <div
+                        class="teacher-card bg-card bg-opacity-80 backdrop-blur rounded-2xl border-2 border-accent shadow-accent overflow-hidden card-hover"
+                        data-category="divination"
+                    >
+                        <div
+                            class="relative cursor-pointer"
+                            onclick="showTeacherProfile('teacher3')"
+                        >
+                            <img
+                                src="https://via.placeholder.com/600x800?text=Teacher+Profile"
+                                alt="教师名称3"
+                                class="w-full h-80 object-cover"
+                            />
+                            <div
+                                class="absolute inset-0 bg-gradient-to-t from-main/80 to-transparent flex items-end p-6"
+                            >
+                                <div>
+                                    <h4 class="text-xl font-bold text-accent">
+                                        教师名称3
+                                    </h4>
+                                    <p class="text-main">学院专业课程讲师</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 教师卡片4 -->
+                    <div
+                        class="teacher-card bg-card bg-opacity-80 backdrop-blur rounded-2xl border-2 border-accent shadow-accent overflow-hidden card-hover"
+                        data-category="defense"
+                    >
+                        <div
+                            class="relative cursor-pointer"
+                            onclick="showTeacherProfile('teacher4')"
+                        >
+                            <img
+                                src="https://via.placeholder.com/600x800?text=Teacher+Profile"
+                                alt="教师名称4"
+                                class="w-full h-80 object-cover"
+                            />
+                            <div
+                                class="absolute inset-0 bg-gradient-to-t from-main/80 to-transparent flex items-end p-6"
+                            >
+                                <div>
+                                    <h4 class="text-xl font-bold text-accent">
+                                        教师名称4
+                                    </h4>
+                                    <p class="text-main">学院专业课程讲师</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 教师卡片5 -->
+                    <div
+                        class="teacher-card bg-card bg-opacity-80 backdrop-blur rounded-2xl border-2 border-accent shadow-accent overflow-hidden card-hover"
+                        data-category="elemental"
+                    >
+                        <div
+                            class="relative cursor-pointer"
+                            onclick="showTeacherProfile('teacher5')"
+                        >
+                            <img
+                                src="https://via.placeholder.com/600x800?text=Teacher+Profile"
+                                alt="教师名称5"
+                                class="w-full h-80 object-cover"
+                            />
+                            <div
+                                class="absolute inset-0 bg-gradient-to-t from-main/80 to-transparent flex items-end p-6"
+                            >
+                                <div>
+                                    <h4 class="text-xl font-bold text-accent">
+                                        教师名称5
+                                    </h4>
+                                    <p class="text-main">学院专业课程讲师</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 教师卡片6 -->
+                    <div
+                        class="teacher-card bg-card bg-opacity-80 backdrop-blur rounded-2xl border-2 border-accent shadow-accent overflow-hidden card-hover"
+                        data-category="alchemy"
+                    >
+                        <div
+                            class="relative cursor-pointer"
+                            onclick="showTeacherProfile('teacher6')"
+                        >
+                            <img
+                                src="https://via.placeholder.com/600x800?text=Teacher+Profile"
+                                alt="教师名称6"
+                                class="w-full h-80 object-cover"
+                            />
+                            <div
+                                class="absolute inset-0 bg-gradient-to-t from-main/80 to-transparent flex items-end p-6"
+                            >
+                                <div>
+                                    <h4 class="text-xl font-bold text-accent">
+                                        教师名称6
+                                    </h4>
+                                    <p class="text-main">学院专业课程讲师</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 教师详情模态框 -->
+        <div
+            id="teacher-profile-modal"
+            class="fixed inset-0 z-50 flex items-center justify-center hidden"
+        >
+            <div
+                class="absolute inset-0 bg-black bg-opacity-50 backdrop-blur-sm"
+                onclick="closeTeacherProfile()"
+            ></div>
+            <div
+                class="relative bg-card border-2 border-accent rounded-2xl shadow-accent w-full max-w-4xl max-h-[90vh] overflow-auto"
+            >
+                <button
+                    class="absolute top-4 right-4 text-accent text-2xl hover:text-accent/80 z-10"
+                    onclick="closeTeacherProfile()"
+                >
+                    <i class="fas fa-times"></i>
+                </button>
+
+                <div id="teacher-profile-content" class="p-6">
+                    <!-- 教师详情内容将通过JavaScript动态加载 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 页脚 -->
+        <footer class="bg-main/80 border-t border-accent py-8">
+            <div class="container mx-auto px-4">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div>
+                        <h3 class="text-xl font-bold text-accent mb-4">
+                            皇族魔法学院
+                        </h3>
+                        <p class="text-main mb-4">
+                            培养未来魔法师的摇篮，传承千年的魔法智慧。
+                        </p>
+                        <div class="flex space-x-4">
+                            <a
+                                href="#"
+                                class="text-accent hover:text-accent/80 transition-colors duration-300"
+                            >
+                                <i class="fab fa-facebook-f text-xl"></i>
+                            </a>
+                            <a
+                                href="#"
+                                class="text-accent hover:text-accent/80 transition-colors duration-300"
+                            >
+                                <i class="fab fa-twitter text-xl"></i>
+                            </a>
+                            <a
+                                href="#"
+                                class="text-accent hover:text-accent/80 transition-colors duration-300"
+                            >
+                                <i class="fab fa-instagram text-xl"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-xl font-bold text-accent mb-4">
+                            快速链接
+                        </h3>
+                        <ul class="space-y-2">
+                            <li>
+                                <a
+                                    href="index.html"
+                                    class="text-main hover:text-accent transition-colors duration-300"
+                                    >首页</a
+                                >
+                            </li>
+                            <li>
+                                <a
+                                    href="teachers.html"
+                                    class="text-main hover:text-accent transition-colors duration-300"
+                                    >师资力量</a
+                                >
+                            </li>
+                            <li>
+                                <a
+                                    href="forum.html"
+                                    class="text-main hover:text-accent transition-colors duration-300"
+                                    >校园论坛</a
+                                >
+                            </li>
+                            <li>
+                                <a
+                                    href="#"
+                                    class="text-main hover:text-accent transition-colors duration-300"
+                                    >招生信息</a
+                                >
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h3 class="text-xl font-bold text-accent mb-4">
+                            联系我们
+                        </h3>
+                        <ul class="space-y-2">
+                            <li class="flex items-center text-main">
+                                <i
+                                    class="fas fa-map-marker-alt mr-2 text-accent"
+                                ></i>
+                                魔法山脉巅峰，魔法世界
+                            </li>
+                            <li class="flex items-center text-main">
+                                <i class="fas fa-envelope mr-2 text-accent"></i>
+                                info@royalacademy.magic
+                            </li>
+                            <li class="flex items-center text-main">
+                                <i class="fas fa-phone mr-2 text-accent"></i>
+                                +86 123 4567 8910
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div
+                    class="mt-8 pt-6 border-t border-accent/30 text-center text-main"
+                >
+                    <p>&copy; 2023 皇族魔法学院. 保留所有权利.</p>
+                </div>
+            </div>
+        </footer>
+
+        
+        <script src="../assets/js/pages/teachers-page.js"></script>
+</body>
+</html>

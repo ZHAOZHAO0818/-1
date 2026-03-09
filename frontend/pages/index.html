@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>皇族魔法学院 - 官方网站</title>
+        <!-- 外部资源引入 -->
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+        />
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+        <script>
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        colors: {
+                            // 皇族主题配色 - 莫兰迪色系
+                            royal: {
+                                gold: "#C8AD7F", // 莫兰迪金色
+                                bronze: "#B59470", // 莫兰迪棕色
+                                cream: "#F0E6DE", // 莫兰迪米色
+                                brown: "#8B7D6B", // 莫兰迪棕色
+                                darkBrown: "#5D534A", // 莫兰迪深棕
+                            },
+                            // 魔塔主题配色 - 莫兰迪色系
+                            magic: {
+                                purple: "#A084CA", // 莫兰迪紫色
+                                blue: "#6366F1", // 莫兰迪蓝紫色
+                                dark: "#2D2D34", // 莫兰迪深灰
+                                lightDark: "#3E3E4A", // 莫兰迪中灰
+                                glow: "#C4B5FD", // 莫兰迪浅紫
+                            },
+                        },
+                        fontFamily: {
+                            magic: ["Inter", "sans-serif"], // 更简约的字体
+                            sans: ["Inter", "sans-serif"],
+                        },
+                        animation: {
+                            float: "float 6s ease-in-out infinite",
+                            "float-slow": "float 8s ease-in-out infinite",
+                            "float-fast": "float 4s ease-in-out infinite",
+                            glow: "glow 2s ease-in-out infinite alternate",
+                            "pulse-slow":
+                                "pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+                            "fade-in-up": "fadeInUp 1s ease-out forwards",
+                            spell: "spell 3s ease-in-out infinite",
+                        },
+                        keyframes: {
+                            float: {
+                                "0%, 100%": { transform: "translateY(0)" },
+                                "50%": { transform: "translateY(-20px)" },
+                            },
+                            glow: {
+                                "0%": {
+                                    filter: "brightness(1) drop-shadow(0 0 5px rgba(157, 78, 221, 0.5))",
+                                },
+                                "100%": {
+                                    filter: "brightness(1.2) drop-shadow(0 0 15px rgba(157, 78, 221, 0.8))",
+                                },
+                            },
+                            fadeInUp: {
+                                "0%": {
+                                    opacity: 0,
+                                    transform: "translateY(30px)",
+                                },
+                                "100%": {
+                                    opacity: 1,
+                                    transform: "translateY(0)",
+                                },
+                            },
+                            spell: {
+                                "0%, 100%": {
+                                    transform: "scale(1) rotate(0deg)",
+                                },
+                                "50%": {
+                                    transform: "scale(1.05) rotate(2deg)",
+                                },
+                            },
+                        },
+                    },
+                },
+            };
+        </script>
+
+        
+        <link rel="stylesheet" href="../assets/css/base.css" />
+    <link rel="stylesheet" href="../assets/css/theme.css" />
+    <link rel="stylesheet" href="../assets/css/components.css" />
+    <link rel="stylesheet" href="../assets/css/pages/index.css" />
+</head>
+    <body class="theme-royal">
+        <!-- 星空背景 -->
+        <canvas
+            id="starfield"
+            class="fixed top-0 left-0 w-full h-full z-0 pointer-events-none"
+        ></canvas>
+
+        <!-- 魔法装饰元素 -->
+        <div class="magic-rune" style="top: 15%; left: 5%; color: #d4af37">
+            ✧
+        </div>
+        <div
+            class="magic-rune"
+            style="top: 40%; right: 10%; color: #d4af37; animation-delay: 2s"
+        >
+            ✦
+        </div>
+        <div
+            class="magic-rune"
+            style="bottom: 20%; left: 15%; color: #d4af37; animation-delay: 4s"
+        >
+            ✩
+        </div>
+        <div
+            class="magic-circle"
+            style="
+                top: 20%;
+                right: 20%;
+                width: 300px;
+                height: 300px;
+                color: #d4af37;
+            "
+        ></div>
+        <div
+            class="magic-circle"
+            style="
+                bottom: 30%;
+                left: 10%;
+                width: 200px;
+                height: 200px;
+                color: #d4af37;
+                animation-delay: 3s;
+            "
+        ></div>
+
+        <!-- 导航栏 -->
+        <nav class="nav-bg">
+            <div class="container">
+                <div class="nav-content">
+                    <div class="logo">
+                        <div class="logo-icon">
+                            <i class="fas fa-crown text-white"></i>
+                        </div>
+                        <div class="logo-text magic-text">皇族魔法学院</div>
+                    </div>
+
+                    <ul class="nav-links">
+                        <li><a href="#home" class="nav-link">首页</a></li>
+                        <li><a href="#about" class="nav-link">学院介绍</a></li>
+                        <li>
+                            <a href="#courses" class="nav-link">课程设置</a>
+                        </li>
+                        <li>
+                            <a href="#ranking" class="nav-link">学分排名</a>
+                        </li>
+                        <li>
+                            <a href="teachers.html" class="nav-link"
+                                >师资力量</a
+                            >
+                        </li>
+                        <li>
+                            <a
+                                href="forum.html"
+                                class="nav-link forum-btn magic-button gold-border"
+                                >校园论坛</a
+                            >
+                        </li>
+                        <li>
+                            <button
+                                id="theme-toggle"
+                                class="magic-button gold-border"
+                            >
+                                切换至魔塔主题
+                            </button>
+                        </li>
+                    </ul>
+
+                    <button class="mobile-menu-btn" id="mobile-menu-toggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+
+                <ul class="mobile-menu" id="mobile-menu">
+                    <li><a href="#home" class="nav-link">首页</a></li>
+                    <li><a href="#about" class="nav-link">学院介绍</a></li>
+                    <li><a href="#courses" class="nav-link">课程设置</a></li>
+                    <li><a href="#ranking" class="nav-link">学分排名</a></li>
+                    <li>
+                        <a href="teachers.html" class="nav-link"
+                            >师资力量</a
+                        >
+                    </li>
+                    <li>
+                        <a
+                            href="forum.html"
+                            class="nav-link magic-button gold-border"
+                            >校园论坛</a
+                        >
+                    </li>
+                    <li>
+                        <button
+                            id="mobile-theme-toggle"
+                            class="magic-button gold-border"
+                        >
+                            切换至魔塔主题
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- 英雄区 -->
+        <section id="home" class="hero">
+            <div class="container">
+                <div class="hero-content">
+                    <div class="hero-text scroll-reveal">
+                        <h1 class="hero-title magic-text">
+                            时光千年转瞬，唯学永无止境
+                        </h1>
+                        <p class="about-desc italic mt-3 mb-5">
+                            孩子，你要知道，金子也许会被埋没，炼金术士可永远不会
+                        </p>
+                        <p class="about-desc italic text-sm mb-8">
+                            ——炼金术士导师 艾尔文
+                        </p>
+                        <p class="about-desc text-lg">
+                            于危难中诞生，使人世脱出于痛苦，赞颂勇气的精神，以至高无上之血统，至纯之术法，至极之坚持铸就荣耀之人，我们称之为——英雄
+                        </p>
+
+                        <div class="hero-buttons">
+                            <button class="magic-button gold-border">
+                                <i class="fas fa-scroll mr-2"></i>招生简章
+                            </button>
+                            <button class="magic-button gold-border">
+                                <i class="fas fa-map-marker-alt mr-2"></i
+                                >校园导览
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="hero-image scroll-reveal delay-2">
+                        <div class="image-container">
+                            <!-- 预留图片位置 -->
+                            <div class="image-placeholder">
+                                <i class="fas fa-wand-sparkles"></i>
+                            </div>
+                            <!-- 魔法装饰元素 -->
+                            <!-- 移除性能密集型装饰元素 -->
+                        </div>
+                    </div>
+                </div>
+
+                
+            </div>
+        </section>
+
+        <!-- 学院介绍 -->
+        <section id="about" class="section">
+            <div class="container">
+                <div class="section-header scroll-reveal">
+                    <h2 class="section-title magic-text">学院介绍</h2>
+                    <div class="section-divider"></div>
+                </div>
+
+                <div class="about-content">
+                    <!-- 专业教师统计模块移到上方 -->
+                    <div class="stats-grid decorative-container mb-8">
+                        <div class="magic-card stat-card scroll-reveal delay-3">
+                            <div class="stat-icon">
+                                <i class="fas fa-user-graduate"></i>
+                            </div>
+                            <div class="stat-value">120+</div>
+                            <div class="stat-label">专业教师</div>
+                        </div>
+
+                        <div class="magic-card stat-card scroll-reveal delay-4">
+                            <div class="stat-icon">
+                                <i class="fas fa-book-open"></i>
+                            </div>
+                            <div class="stat-value">10,000+</div>
+                            <div class="stat-label">魔法典籍</div>
+                        </div>
+
+                        <div class="magic-card stat-card scroll-reveal delay-5">
+                            <div class="stat-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="stat-value">500+</div>
+                            <div class="stat-label">在校学生</div>
+                        </div>
+                    </div>
+
+                    <!-- 双学院简介独立模块 -->
+                    <div
+                        class="academy-intro-module magic-card scroll-reveal mb-8"
+                    >
+                        <div class="dual-quote mb-4 text-center">
+                            <p class="about-desc italic">
+                                "Bury the core of the world, the moon rises from
+                                the sun, and the empire shines forever"
+                            </p>
+                            <p class="about-desc italic mt-1">
+                                "将世界之核埋葬，月亮升出太阳，将帝国永远普照。"
+                            </p>
+                        </div>
+                        <div class="house-mottos text-center">
+                            <p class="about-desc">
+                                礼仪，荣誉，责任，曜日使世界归于历史的传承，魔法属于少数人。——格洛里安学院
+                            </p>
+                            <p class="about-desc mt-2">
+                                探究，追问，发掘，明月忠于永无止境的学识，有志者事竟成。——魔塔
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 并排显示的学院介绍 -->
+                    <div class="colleges-grid">
+                        <!-- 格洛里安学院 -->
+                        <div class="college-card scroll-reveal">
+                            <div class="college-image">
+                                <i class="fas fa-crown"></i>
+                            </div>
+                            <h3 class="about-title college-title">
+                                格洛里安学院
+                            </h3>
+                            <p class="about-desc">
+                                无论从环境，设施还是教学质量都首屈一指的以召唤学/魔咒学/语言学为名誉科目的顶尖学院。为了给学生提供优秀的学习环境，主校区坐落于（岛屿名称），依靠数量庞大的传送阵沟通各方，在理论课程之余也会定期为学生提供模拟环境/地下迷宫/保密遗迹等丰富的实践课程。
+                            </p>
+                            <p class="about-desc">
+                                对于学生质量的要求极高，在家境/天赋/品行上都有严格的审核制度，整体氛围可以称得上微缩的贵族社会，在这里的一举一动甚至可以牵动国家政坛。
+                            </p>
+                            <p class="about-desc">
+                                如若前来，请您再度审视自己以保证自己是否达到招生标准。当然，如果您确实足够优秀，格洛里安也并非没有特殊渠道的先例，详情请使用水晶联系招生办，定好时间再面议。
+                            </p>
+                        </div>
+
+                        <!-- 魔塔 -->
+                        <div class="college-card scroll-reveal delay-2">
+                            <div class="college-image">
+                                <i class="fas fa-tower-observation"></i>
+                            </div>
+                            <h3 class="about-title college-title">魔塔</h3>
+                            <p class="about-desc">
+                                学习是魔塔的根基，却也是这里众多优点中最渺小的一点，不至于学习，魔塔坐落于边境四处，其中的高级魔法师承包委托，销售魔药产品，并且为所有想要求学的人提供学习环境等事务，是为国家资金流动和长久治安提供保障的多元一体的地方。
+                            </p>
+                            <p class="about-desc">
+                                教师的多样化特色化以及平价化是这里区别于其他学院最显著的地方。学费只是象征性的意义，魔塔的收入来源另有他处。
+                            </p>
+                            <p class="about-desc">
+                                只要有天赋，你不是学不会，只是这个教学方式不对而已。魔塔的教师这样信赖并践行着因材施教的方针。
+                            </p>
+                            <p class="about-desc">
+                                如果您是因为落榜格洛里安才不得不来这里的，我们的考核并不比那里轻松，如果您是真心来求学的，我们的考核并不比生活艰难。
+                            </p>
+                        </div>
+                    </div>
+                    
+                </div>
+
+                <div class="houses-grid decorative-container">
+                    <div class="magic-card house-card scroll-reveal">
+                        <div class="house-image">
+                            <img
+                                src="../assets/icons/badge.png"
+                                alt="格洛里安学院校徽"
+                                class="crest-image"
+                            />
+                        </div>
+                        <div class="house-content">
+                            <h3 class="house-title">格洛里安学院</h3>
+                            <p class="house-desc">
+                                礼仪，荣誉，责任 ——
+                                以召唤学、魔咒学、语言学为名誉科目的顶尖学院
+                            </p>
+                            <h4 class="house-subtitle mt-3">招生要求：</h4>
+                            <ul class="house-requirements text-sm">
+                                <li>
+                                    •
+                                    家庭背景至少在男爵以上，即最低要求为拥有一定的领土或资产积累
+                                </li>
+                                <li>
+                                    • 或血亲是曾经有过一定魔法成就的大魔法师
+                                </li>
+                                <li>
+                                    •
+                                    或魔法天赋异于常人，至少需要和3种及以上元素有强亲和力
+                                </li>
+                                <li>
+                                    •
+                                    或体术方面非常优秀，入学前需达到C级及以上的永夜协会成员测试标准
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="magic-card house-card scroll-reveal delay-2">
+                        <div class="house-image">
+                            <img
+                                src="../assets/images/magic_tower.png"
+                                alt="魔塔校徽"
+                                class="crest-image"
+                            />
+                        </div>
+                        <div class="house-content">
+                            <h3 class="house-title">魔塔</h3>
+                            <p class="house-desc">
+                                探究，追问，发掘 ——
+                                多元一体的魔法研究与实践中心，因材施教的典范
+                            </p>
+                            <h4 class="house-subtitle mt-3">招生要求：</h4>
+                            <ul class="house-requirements text-sm">
+                                <li>
+                                    •
+                                    需要在异于常人的天赋和永不言弃的努力之间至少拥有其一
+                                </li>
+                                <li>
+                                    • 需要有能力通过魔塔的入学测试和阶段性考核
+                                </li>
+                                <li>
+                                    •
+                                    请注意，如果您出身显赫，那么魔塔会根据您的出身上调考试难度
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="admission-note text-center mt-8">
+                    <p class="font-bold text-accent">
+                        两所学校均不招收形式主义者
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 课程设置 -->
+        <section id="courses" class="section">
+            <div class="container">
+                <div class="section-header scroll-reveal">
+                    <h2 class="section-title magic-text">课程设置</h2>
+                    <div class="section-divider"></div>
+                </div>
+
+                <div class="filters scroll-reveal delay-2">
+                    <button
+                        class="filter-btn active gold-border"
+                        data-filter="all"
+                    >
+                        全部课程
+                    </button>
+                    <button class="filter-btn" data-filter="基础课程">
+                        基础课程
+                    </button>
+                    <button class="filter-btn" data-filter="进阶课程">
+                        进阶课程
+                    </button>
+                </div>
+
+                <div class="houses-grid">
+                    <div class="magic-card scroll-reveal">
+                        <div class="house-image">
+                            <!-- 预留图片位置 -->
+                            <i class="fas fa-hat-wizard"></i>
+                        </div>
+                        <div class="house-content">
+                            <h3 class="house-title">基础魔法入门</h3>
+                            <p class="house-desc">
+                                基础魔法作为一门必修学科，一直被认为是魔法研究和发展的基础。魔法基础是指建立在魔法理论和原理之上的基本概念、方法、定理和技巧，是研究魔法的起点和基础。本文将探讨魔法基础的概念、内容及其在实际生活和魔法研究中的应用。
+                            </p>
+                            <div style="margin-top: 15px">
+                                <span class="course-tag">格洛里安学院</span>
+                                <span class="course-tag">魔塔</span>
+                                <span class="course-tag">基础课程</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="magic-card scroll-reveal delay-2">
+                        <div class="house-image">
+                            <!-- 预留图片位置 -->
+                            <i class="fas fa-fire"></i>
+                        </div>
+                        <div class="house-content">
+                            <h3 class="house-title">元素魔法掌控</h3>
+                            <p class="house-desc">
+                                元素魔法，顾名思义，由金木水火土五行元素和光暗对立面元素构成，而在木水火三种元素中，由额外衍生出风冰雷三种进阶魔法。本课程旨在使各位探究自己的元素亲和程度，后续会进行分班选修。
+                            </p>
+                            <div style="margin-top: 15px">
+                                <span class="course-tag">格洛里安学院</span>
+                                <span class="course-tag">魔塔</span>
+                                <span class="course-tag">进阶课程</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="magic-card scroll-reveal delay-3">
+                        <div class="house-image">
+                            <!-- 预留图片位置 -->
+                            <i class="fas fa-shield"></i>
+                        </div>
+                        <div class="house-content">
+                            <h3 class="house-title">皇家防御术</h3>
+                            <p class="house-desc">
+                                以防守/掩护/借力打力为根本的选修课程，对于该课程的修行需要您同时选修《元素魔法掌控Ⅲ》，根据适应元素的不同，防御术侧重的目的亦不同。
+                            </p>
+                            <div style="margin-top: 15px">
+                                <span class="course-tag">格洛里安学院</span>
+                                <span class="course-tag">进阶课程</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="magic-card scroll-reveal delay-4">
+                        <div class="house-image">
+                            <!-- 预留图片位置 -->
+                            <i class="fas fa-book"></i>
+                        </div>
+                        <div class="house-content">
+                            <h3 class="house-title">古代魔法文献</h3>
+                            <p class="house-desc">
+                                古代魔法文献学是一门研究古今具有历史价值的魔法咒语及魔法文献的选修学科，其核心在于探讨文献的产生、演变、整理及利用，并总结实践规律，探讨是否能在当下进行复刻。兼具文化传承与学术研究价值，为皇家历史学及其他相关领域提供基础支撑。
+                            </p>
+                            <div style="margin-top: 15px">
+                                <span class="course-tag">格洛里安学院</span>
+                                <span class="course-tag">进阶课程</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="magic-card scroll-reveal delay-5">
+                        <div class="house-image">
+                            <!-- 预留图片位置 -->
+                            <i class="fas fa-broom-ball"></i>
+                        </div>
+                        <div class="house-content">
+                            <h3 class="house-title">飞行术与扫帚驾驭</h3>
+                            <p class="house-desc">
+                                基于元素魔法掌控课程的进阶课程，虽然分为飞行术和扫帚驾驭两种，但本质上是通过魔力达到浮空的目的，前者只有风/光/暗，三种元素可以直接达到，其他元素可通过介质"扫帚"（只是因为最初的飞行器是扫帚所以后续所有的也这样称呼了）达到。
+                            </p>
+                            <div style="margin-top: 15px">
+                                <span class="course-tag">格洛里安学院</span>
+                                <span class="course-tag">魔塔</span>
+                                <span class="course-tag">进阶课程</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="magic-card scroll-reveal delay-1">
+                        <div class="house-image">
+                            <!-- 预留图片位置 -->
+                            <i class="fas fa-flask"></i>
+                        </div>
+                        <div class="house-content">
+                            <h3 class="house-title">魔药学</h3>
+                            <p class="house-desc">
+                                分为初中高三级魔药学，仅有初级魔药学为必修课程，其余均为选修。魔药学是一门以炼金术学、魔物学和治愈学为主要理论基础，指导魔药的研发、生产、使用的学科，旨在培养高素质专门人才，促进魔法进阶。
+                            </p>
+                            <div style="margin-top: 15px">
+                                <span class="course-tag">格洛里安学院</span>
+                                <span class="course-tag">魔塔</span>
+                                <span class="course-tag">基础课程</span>
+                                <span class="course-tag">进阶课程</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 学分排名 -->
+        <section id="ranking" class="ranking-section">
+            <div class="container">
+                <div class="section-header scroll-reveal">
+                    <h2 class="section-title magic-text">学分排名</h2>
+                    <div class="section-divider"></div>
+                </div>
+
+                <div class="filters scroll-reveal delay-2">
+                    <button class="filter-btn active" data-filter="all">
+                        全部
+                    </button>
+                    <button class="filter-btn" data-filter="格洛里安学院">
+                        格洛里安学院
+                    </button>
+                    <button class="filter-btn" data-filter="魔塔">魔塔</button>
+                </div>
+
+                <div class="table-container scroll-reveal delay-3">
+                    <table class="ranking-table">
+                        <thead>
+                            <tr>
+                                <th>排名</th>
+                                <th>学生</th>
+                                <th>学院</th>
+                                <th>年级</th>
+                                <th>总分</th>
+                                <th>基础魔法</th>
+                                <th>专项魔法</th>
+                                <th>实践能力</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="rank-1" data-college="格洛里安学院">
+                                <td class="font-bold">1</td>
+                                <td>艾丽娅·晨星</td>
+                                <td>格洛里安学院</td>
+                                <td>3</td>
+                                <td class="font-bold">98</td>
+                                <td>97</td>
+                                <td>100</td>
+                                <td>97</td>
+                            </tr>
+                            <tr class="rank-2" data-college="魔塔">
+                                <td class="font-bold">2</td>
+                                <td>凯伦·暗影</td>
+                                <td>魔塔</td>
+                                <td>4</td>
+                                <td class="font-bold">96</td>
+                                <td>95</td>
+                                <td>98</td>
+                                <td>95</td>
+                            </tr>
+                            <tr class="rank-3" data-college="格洛里安学院">
+                                <td class="font-bold">3</td>
+                                <td>亚瑟·光盾</td>
+                                <td>格洛里安学院</td>
+                                <td>5</td>
+                                <td class="font-bold">95</td>
+                                <td>96</td>
+                                <td>94</td>
+                                <td>95</td>
+                            </tr>
+                            <tr data-college="魔塔">
+                                <td class="font-bold">4</td>
+                                <td>莉莉丝·月光</td>
+                                <td>魔塔</td>
+                                <td>3</td>
+                                <td class="font-bold">92</td>
+                                <td>90</td>
+                                <td>95</td>
+                                <td>91</td>
+                            </tr>
+                            <tr data-college="魔塔">
+                                <td class="font-bold">5</td>
+                                <td>梅林·星尘</td>
+                                <td>魔塔</td>
+                                <td>2</td>
+                                <td class="font-bold">90</td>
+                                <td>92</td>
+                                <td>89</td>
+                                <td>89</td>
+                            </tr>
+                            <!-- 添加更多示例数据以丰富展示 -->
+                            <tr data-college="格洛里安学院">
+                                <td class="font-bold">6</td>
+                                <td>伊莎贝拉·冰晶</td>
+                                <td>格洛里安学院</td>
+                                <td>4</td>
+                                <td class="font-bold">88</td>
+                                <td>90</td>
+                                <td>87</td>
+                                <td>87</td>
+                            </tr>
+                            <tr data-college="格洛里安学院">
+                                <td class="font-bold">7</td>
+                                <td>里昂·烈焰</td>
+                                <td>格洛里安学院</td>
+                                <td>3</td>
+                                <td class="font-bold">87</td>
+                                <td>85</td>
+                                <td>88</td>
+                                <td>88</td>
+                            </tr>
+                            <tr data-college="魔塔">
+                                <td class="font-bold">8</td>
+                                <td>索菲亚·风语</td>
+                                <td>魔塔</td>
+                                <td>5</td>
+                                <td class="font-bold">85</td>
+                                <td>83</td>
+                                <td>87</td>
+                                <td>85</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                
+
+                <!-- 自动学分系统说明 -->
+                <div class="magic-card credits-system scroll-reveal delay-4">
+                    <h3 class="credits-title magic-text">
+                        <i class="fas fa-magic"></i>自动学分收集系统
+                    </h3>
+                    <p class="about-desc">
+                        我院采用先进的魔法学分自动收集系统，通过魔法水晶记录学生的各项表现，实现学分的实时统计与更新。系统确保了学分计算的公平、公正与准确。
+                    </p>
+
+                    <div class="credits-steps decorative-container">
+                        <div class="magic-card credit-step">
+                            <div class="step-number">1</div>
+                            <h4 class="house-title">魔法感应</h4>
+                            <p>
+                                每位学生配备专属魔法徽章，自动感应并记录课堂参与度与表现
+                            </p>
+                        </div>
+
+                        <div class="magic-card credit-step">
+                            <div class="step-number">2</div>
+                            <h4 class="house-title">任务完成</h4>
+                            <p>
+                                完成学院任务与挑战后，系统自动识别并授予相应学分
+                            </p>
+                        </div>
+
+                        <div class="magic-card credit-step">
+                            <div class="step-number">3</div>
+                            <h4 class="house-title">考试评估</h4>
+                            <p>
+                                理论与实践考试成绩自动同步至学分系统，实时更新排名
+                            </p>
+                        </div>
+
+                        <div class="magic-card credit-step">
+                            <div class="step-number">4</div>
+                            <h4 class="house-title">积分兑换</h4>
+                            <p>学分可兑换魔法资源、特殊课程权限及学院荣誉</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-grid decorative-container">
+                    <div class="magic-card chart-card scroll-reveal delay-3">
+                        <h3 class="chart-title">学院总分排名</h3>
+                        <div class="chart-container">
+                            <canvas id="houseChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="magic-card chart-card scroll-reveal delay-4">
+                        <h3 class="chart-title">各科目平均分</h3>
+                        <div class="chart-container">
+                            <canvas id="subjectsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 页脚 -->
+        <footer>
+            <div class="container">
+                <div class="footer-content">
+                    <p>© 2025 格洛里安学院 版权所有</p>
+                    <p
+                        style="
+                            margin-top: 10px;
+                            opacity: 0.7;
+                            font-size: 0.9rem;
+                        "
+                    >
+                        本学院由魔法议会认证 | 地址：格洛里安
+                    </p>
+                </div>
+            </div>
+        </footer>
+
+        
+
+        <!-- 学分排名筛选功能的DOMContentLoaded事件监听器 -->
+        
+        <script src="../assets/js/pages/index-page.js"></script>
+</body>
+</html>
