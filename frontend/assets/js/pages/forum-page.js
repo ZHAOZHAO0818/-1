@@ -564,7 +564,7 @@ function ensurePostDetailModal() {
           <i class="fas fa-times"></i>
         </button>
       </div>
-      <div id="post-detail-body" class="p-6 overflow-y-auto max-h-[calc(88vh-72px)] scrollbar-thin"></div>
+      <div id="post-detail-body" class="p-6 overflow-y-auto max-h-[calc(88vh-72px)] no-scrollbar"></div>
     </div>
   `;
   document.body.appendChild(modal);

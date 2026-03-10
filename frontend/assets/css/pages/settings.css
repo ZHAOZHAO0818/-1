@@ -1,7 +1,119 @@
+﻿.backdrop-blur {
+    backdrop-filter: blur(8px);
+}
+
+.text-shadow {
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.card-hover {
+    transition: all 0.3s ease;
+}
+
+.card-hover:hover {
+    transform: translateY(-5px);
+}
+
 body.theme-royal {
+    background-color: #6b5a48;
     color: #e6e2d3;
-    background:
-        radial-gradient(circle at center, rgba(15, 11, 29, 0.95) 0%, rgba(10, 6, 17, 1) 100%),
-        #0a0611;
-    background-attachment: fixed;
+}
+
+.forum-fixed-input {
+    color: #e6e2d3 !important;
+    -webkit-text-fill-color: #e6e2d3 !important;
+    caret-color: #e6e2d3 !important;
+    background-color: rgb(10 10 12 / 78%) !important;
+    border-color: rgba(199, 167, 109, 0.35) !important;
+}
+
+.forum-fixed-input::placeholder {
+    color: #a3a3b8 !important;
+}
+
+.forum-fixed-input:focus {
+    border-color: rgba(199, 167, 109, 0.8) !important;
+    box-shadow: 0 0 0 2px rgba(199, 167, 109, 0.25);
+}
+
+body.theme-magic {
+    background-color: #40404f;
+    color: #ffffff;
+}
+
+body.theme-magic .bg-dark {
+    background-color: #1a0b41;
+}
+
+body.theme-magic .bg-lightDark {
+    background-color: #3e2a78;
+}
+
+body.theme-magic .text-royal-gold {
+    color: #ffc107;
+}
+
+body.theme-magic .border-royal-gold,
+body.theme-magic .border-royal-gold\/30 {
+    border-color: rgba(255, 193, 7, 0.5);
+}
+
+body.theme-magic .bg-royal-gold {
+    background-color: #ffc107;
+    color: #1a0b41;
+}
+
+body.theme-magic .hover\:bg-royal-gold\/90:hover {
+    background-color: rgba(255, 193, 7, 0.9);
+}
+
+body.theme-magic .hover\:text-royal-gold:hover {
+    color: #ffc107;
+}
+
+body.theme-magic p,
+body.theme-magic span,
+body.theme-magic a,
+body.theme-magic h1,
+body.theme-magic h2,
+body.theme-magic h3,
+body.theme-magic h4,
+body.theme-magic h5,
+body.theme-magic h6 {
+    color: #ffffff;
+}
+
+body.theme-magic input,
+body.theme-magic textarea,
+body.theme-magic select {
+    color: #e6e2d3 !important;
+    -webkit-text-fill-color: #e6e2d3 !important;
+    caret-color: #e6e2d3 !important;
+    background-color: rgb(10 10 12 / 78%) !important;
+}
+
+input.forum-fixed-input:-webkit-autofill,
+input.forum-fixed-input:-webkit-autofill:hover,
+input.forum-fixed-input:-webkit-autofill:focus,
+textarea.forum-fixed-input:-webkit-autofill,
+textarea.forum-fixed-input:-webkit-autofill:hover,
+textarea.forum-fixed-input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #e6e2d3 !important;
+    transition: background-color 9999s ease-in-out 0s;
+    -webkit-box-shadow: 0 0 0 1000px rgb(10 10 12 / 78%) inset !important;
+}
+
+#starfield {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(
+        circle at center,
+        rgba(15, 11, 29, 0.95) 0%,
+        rgba(10, 6, 17, 1) 100%
+    );
 }

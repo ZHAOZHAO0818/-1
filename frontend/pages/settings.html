@@ -11,12 +11,54 @@
             theme: {
                 extend: {
                     colors: {
-                        "royal-gold": "#D4AF37",
-                        dark: "#0F172A",
-                        lightDark: "#1E293B"
-                    }
-                }
-            }
+                        royal: {
+                            gold: "#C7A76D",
+                            bronze: "#B47B64",
+                            cream: "#E6E2D3",
+                            brown: "#6B5A48",
+                            darkBrown: "#4A3B2A",
+                        },
+                        magic: {
+                            purple: "#8A7D9B",
+                            blue: "#5A5E7A",
+                            dark: "#2E2E3A",
+                            lightDark: "#40404F",
+                            glow: "#C4B9DB",
+                        },
+                    },
+                    fontFamily: {
+                        sans: ["Inter", "system-ui", "sans-serif"],
+                        magic: ["Ma Shan Zheng", "cursive"],
+                    },
+                    animation: {
+                        float: "float 6s ease-in-out infinite",
+                        "float-slow": "float 8s ease-in-out infinite",
+                        "float-fast": "float 4s ease-in-out infinite",
+                        glow: "glow 2s ease-in-out infinite alternate",
+                        "pulse-slow": "pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+                        "fade-in-up": "fadeInUp 1s ease-out forwards",
+                        spell: "spell 3s ease-in-out infinite",
+                    },
+                    keyframes: {
+                        float: {
+                            "0%, 100%": { transform: "translateY(0)" },
+                            "50%": { transform: "translateY(-20px)" },
+                        },
+                        glow: {
+                            "0%": { boxShadow: "0 0 5px rgba(255, 215, 0, 0.5)" },
+                            "100%": { boxShadow: "0 0 20px rgba(255, 215, 0, 0.8)" },
+                        },
+                        fadeInUp: {
+                            "0%": { opacity: "0", transform: "translateY(20px)" },
+                            "100%": { opacity: "1", transform: "translateY(0)" },
+                        },
+                        spell: {
+                            "0%, 100%": { textShadow: "0 0 10px rgba(255, 215, 0, 0.7)" },
+                            "50%": { textShadow: "0 0 20px rgba(255, 215, 0, 0.9), 0 0 30px rgba(255, 215, 0, 0.5)" },
+                        },
+                    },
+                },
+            },
         };
     </script>
     <link rel="stylesheet" href="../assets/css/base.css" />
@@ -25,7 +67,8 @@
     <link rel="stylesheet" href="../assets/css/pages/settings.css" />
 </head>
 <body class="font-sans min-h-screen flex flex-col theme-royal">
-    <header class="sticky top-0 z-50 bg-dark/80 backdrop-blur border-b border-royal-gold/30 shadow-lg">
+    <canvas id="starfield"></canvas>
+    <header class="sticky top-0 z-[90] bg-dark/80 backdrop-blur border-b border-royal-gold/30 shadow-lg">
         <div class="container mx-auto px-4 py-3 flex justify-between items-center">
             <div class="flex items-center space-x-3">
                 <img src="../assets/icons/badge.png" alt="魔法学院徽章" class="h-10 w-10 object-contain" />
@@ -40,22 +83,44 @@
                 </a>
             </nav>
             <div id="user-area" class="flex items-center space-x-4 hidden">
-                <img id="user-avatar" src="../assets/icons/badge.png" alt="用户头像" class="h-10 w-10 rounded-full border-2 border-royal-gold object-cover" />
-                <div class="flex flex-col items-end">
+                <button class="relative text-white hover:text-royal-gold transition-colors duration-300" aria-label="通知">
+                    <i class="fas fa-bell text-xl"></i>
+                </button>
+                <div class="relative">
+                    <img id="user-avatar" src="../assets/icons/badge.png" alt="用户头像" class="h-10 w-10 rounded-full border-2 border-royal-gold cursor-pointer object-cover" />
+                </div>
+                <div class="text-left">
                     <p id="username-display" class="font-bold text-white">用户名</p>
-                    <button id="logout-btn" class="text-xs text-gray-400 hover:text-white">退出登录</button>
+                    <p class="text-xs text-gray-400">学院成员</p>
+                </div>
+                <div class="relative group">
+                    <button class="text-white hover:text-royal-gold transition-colors duration-300">
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="absolute right-0 mt-2 w-48 bg-dark border border-royal-gold/30 rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 transform translate-y-2 group-hover:translate-y-0">
+                        <a href="user_profile.html" class="block px-4 py-2 text-sm text-white hover:bg-royal-gold/10 hover:text-royal-gold">
+                            <i class="fas fa-user mr-2"></i>个人资料
+                        </a>
+                        <a href="settings.html" class="block px-4 py-2 text-sm text-white hover:bg-royal-gold/10 hover:text-royal-gold">
+                            <i class="fas fa-cog mr-2"></i>设置
+                        </a>
+                        <div class="border-t border-royal-gold/20 my-1"></div>
+                        <button id="logout-btn" class="w-full text-left px-4 py-2 text-sm text-white hover:bg-royal-gold/10 hover:text-royal-gold">
+                            <i class="fas fa-sign-out-alt mr-2"></i>退出登录
+                        </button>
+                    </div>
                 </div>
             </div>
             <div id="guest-area" class="flex items-center space-x-3">
-                <a href="forum.html?auth=login" class="px-4 py-2 bg-transparent border border-royal-gold text-royal-gold rounded-lg hover:bg-royal-gold/10">登录</a>
-                <a href="forum.html?auth=register" class="px-4 py-2 bg-royal-gold text-dark font-bold rounded-lg hover:bg-royal-gold/90">注册</a>
+                <a href="forum.html?auth=login" class="px-4 py-2 bg-transparent border border-royal-gold text-royal-gold font-bold rounded-full hover:bg-royal-gold/10 transition-all duration-300">登录</a>
+                <a href="forum.html?auth=register" class="px-4 py-2 bg-royal-gold text-dark font-bold rounded-full hover:bg-royal-gold/90 transition-all duration-300 transform hover:scale-105">注册</a>
             </div>
         </div>
     </header>
 
     <main class="flex-1 container mx-auto px-4 py-8">
         <div class="max-w-3xl mx-auto space-y-8">
-            <section class="bg-dark rounded-xl border border-royal-gold/30 p-6 shadow-lg">
+            <section class="bg-lightDark/70 backdrop-blur rounded-xl border border-royal-gold/30 p-6 shadow-lg card-hover">
                 <h2 class="text-xl font-bold text-white mb-4">头像设置</h2>
                 <div class="flex items-center gap-6">
                     <img id="avatar-preview" src="../assets/icons/badge.png" alt="头像预览" class="h-24 w-24 rounded-full border-4 border-royal-gold object-cover" />
@@ -69,11 +134,11 @@
                 </div>
             </section>
 
-            <section class="bg-dark rounded-xl border border-royal-gold/30 p-6 shadow-lg">
+            <section class="bg-lightDark/70 backdrop-blur rounded-xl border border-royal-gold/30 p-6 shadow-lg card-hover">
                 <h2 class="text-xl font-bold text-white mb-4">用户名设置</h2>
                 <form id="username-form" class="space-y-3">
                     <label class="block text-sm text-gray-300" for="username-input">新用户名</label>
-                    <input id="username-input" type="text" maxlength="32" class="w-full px-4 py-2 bg-lightDark border border-royal-gold/30 rounded-lg text-white" />
+                    <input id="username-input" type="text" maxlength="32" class="w-full px-4 py-2 bg-lightDark border border-royal-gold/30 rounded-lg forum-fixed-input focus:outline-none focus:ring-2 focus:ring-royal-gold/50" />
                     <p class="text-sm text-amber-300">
                         注意：修改用户名后，后续登录必须使用新用户名。
                     </p>
@@ -83,20 +148,20 @@
                 </form>
             </section>
 
-            <section class="bg-dark rounded-xl border border-royal-gold/30 p-6 shadow-lg">
+            <section class="bg-lightDark/70 backdrop-blur rounded-xl border border-royal-gold/30 p-6 shadow-lg card-hover">
                 <h2 class="text-xl font-bold text-white mb-4">密码设置</h2>
                 <form id="password-form" class="space-y-3">
                     <div>
                         <label class="block text-sm text-gray-300 mb-1" for="current-password">当前密码</label>
-                        <input id="current-password" type="password" class="w-full px-4 py-2 bg-lightDark border border-royal-gold/30 rounded-lg text-white" />
+                        <input id="current-password" type="password" class="w-full px-4 py-2 bg-lightDark border border-royal-gold/30 rounded-lg forum-fixed-input focus:outline-none focus:ring-2 focus:ring-royal-gold/50" />
                     </div>
                     <div>
                         <label class="block text-sm text-gray-300 mb-1" for="new-password">新密码</label>
-                        <input id="new-password" type="password" class="w-full px-4 py-2 bg-lightDark border border-royal-gold/30 rounded-lg text-white" />
+                        <input id="new-password" type="password" class="w-full px-4 py-2 bg-lightDark border border-royal-gold/30 rounded-lg forum-fixed-input focus:outline-none focus:ring-2 focus:ring-royal-gold/50" />
                     </div>
                     <div>
                         <label class="block text-sm text-gray-300 mb-1" for="confirm-password">确认新密码</label>
-                        <input id="confirm-password" type="password" class="w-full px-4 py-2 bg-lightDark border border-royal-gold/30 rounded-lg text-white" />
+                        <input id="confirm-password" type="password" class="w-full px-4 py-2 bg-lightDark border border-royal-gold/30 rounded-lg forum-fixed-input focus:outline-none focus:ring-2 focus:ring-royal-gold/50" />
                     </div>
                     <div class="pt-2">
                         <button type="submit" class="px-5 py-2 bg-royal-gold text-dark font-bold rounded-lg hover:bg-royal-gold/90">修改密码</button>
@@ -105,6 +170,35 @@
             </section>
         </div>
     </main>
+
+    <footer class="bg-dark/80 backdrop-blur border-t border-royal-gold/30 py-8">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <h3 class="text-xl font-magic text-royal-gold mb-4">皇族魔法学院</h3>
+                    <p class="text-gray-400 mb-4">致力于培养最优秀的魔法师，探索魔法的无限可能。</p>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-white mb-4">快速链接</h3>
+                    <ul class="space-y-2">
+                        <li><a href="index.html" class="text-gray-400 hover:text-royal-gold transition-colors duration-300">返回首页</a></li>
+                        <li><a href="forum.html" class="text-gray-400 hover:text-royal-gold transition-colors duration-300">校园论坛</a></li>
+                        <li><a href="teachers.html" class="text-gray-400 hover:text-royal-gold transition-colors duration-300">师资力量</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-white mb-4">联系我们</h3>
+                    <ul class="space-y-2">
+                        <li class="flex items-center space-x-2"><i class="fas fa-envelope text-royal-gold"></i><span class="text-gray-400">info@magicacademy.com</span></li>
+                        <li class="flex items-center space-x-2"><i class="fas fa-phone text-royal-gold"></i><span class="text-gray-400">+86 123 4567 8910</span></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="mt-8 pt-6 border-t border-gray-800 text-center text-gray-500 text-sm">
+                <p>© 2024 皇族魔法学院 版权所有</p>
+            </div>
+        </div>
+    </footer>
 
     <script type="module" src="../assets/js/pages/settings-page.js"></script>
 </body>

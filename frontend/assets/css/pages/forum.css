@@ -1,4 +1,4 @@
-/* Forum page styles rebuilt from pre-split inline styles (cbe8ca0) */
+﻿/* Forum page styles rebuilt from pre-split inline styles (cbe8ca0) */
 
 .content-auto {
     content-visibility: auto;
@@ -39,6 +39,17 @@
 
 .scrollbar-thin::-webkit-scrollbar-thumb:hover {
     background: rgba(212, 175, 55, 0.8);
+}
+
+.no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;
 }
 
 body.theme-royal {
@@ -96,10 +107,10 @@ body.theme-magic h6 {
 body.theme-magic input,
 body.theme-magic textarea,
 body.theme-magic select {
-    color: #111827 !important;
-    -webkit-text-fill-color: #111827 !important;
-    caret-color: #111827 !important;
-    background-color: #ffffff !important;
+    color: #e6e2d3 !important;
+    -webkit-text-fill-color: #e6e2d3 !important;
+    caret-color: #e6e2d3 !important;
+    background-color: rgb(10 10 12 / 78%) !important;
 }
 
 #login-form input::placeholder,
@@ -110,13 +121,31 @@ body.theme-magic select {
 }
 
 .forum-fixed-input {
-    color: #111827 !important;
-    -webkit-text-fill-color: #111827 !important;
-    caret-color: #111827 !important;
+    color: #e6e2d3 !important;
+    -webkit-text-fill-color: #e6e2d3 !important;
+    caret-color: #e6e2d3 !important;
+    background-color: rgb(10 10 12 / 78%) !important;
+    border-color: rgba(199, 167, 109, 0.35) !important;
 }
 
 .forum-fixed-input::placeholder {
-    color: #6b7280 !important;
+    color: #a3a3b8 !important;
+}
+
+.forum-fixed-input:focus {
+    border-color: rgba(199, 167, 109, 0.8) !important;
+    box-shadow: 0 0 0 2px rgba(199, 167, 109, 0.25);
+}
+
+input.forum-fixed-input:-webkit-autofill,
+input.forum-fixed-input:-webkit-autofill:hover,
+input.forum-fixed-input:-webkit-autofill:focus,
+textarea.forum-fixed-input:-webkit-autofill,
+textarea.forum-fixed-input:-webkit-autofill:hover,
+textarea.forum-fixed-input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #e6e2d3 !important;
+    transition: background-color 9999s ease-in-out 0s;
+    -webkit-box-shadow: 0 0 0 1000px rgb(10 10 12 / 78%) inset !important;
 }
 
 #starfield {

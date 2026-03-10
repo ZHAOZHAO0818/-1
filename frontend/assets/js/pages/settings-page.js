@@ -1,4 +1,4 @@
-import { me, updateMe } from '../api/auth.js';
+﻿import { me, updateMe } from '../api/auth.js';
 import { clearToken } from '../api/client.js';
 import { showToast } from '../modules/toast.js';
 
@@ -176,7 +176,51 @@ function bindLogout() {
   });
 }
 
+function initStarfield() {
+  const canvas = document.getElementById('starfield');
+  if (!canvas) {
+    return;
+  }
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    return;
+  }
+
+  const resize = () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  };
+  resize();
+  window.addEventListener('resize', resize);
+
+  const stars = Array.from({ length: 180 }, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: Math.random() * 1.4 + 0.2,
+    s: Math.random() * 0.45 + 0.05,
+  }));
+
+  const tick = () => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#d4af37';
+    for (const star of stars) {
+      star.y += star.s;
+      if (star.y > canvas.height) {
+        star.y = -2;
+        star.x = Math.random() * canvas.width;
+      }
+      ctx.globalAlpha = 0.35 + Math.random() * 0.5;
+      ctx.beginPath();
+      ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    requestAnimationFrame(tick);
+  };
+  tick();
+}
+
 async function init() {
+  initStarfield();
   bindAvatarForm();
   bindUsernameForm();
   bindPasswordForm();
@@ -189,3 +233,4 @@ document.addEventListener('DOMContentLoaded', () => {
     showToast(error.message || '页面初始化失败', 'error');
   });
 });
+

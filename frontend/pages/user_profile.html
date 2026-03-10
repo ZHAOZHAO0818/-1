@@ -11,16 +11,54 @@
             theme: {
                 extend: {
                     colors: {
-                        "royal-gold": "#D4AF37",
-                        dark: "#0F172A",
-                        lightDark: "#1E293B"
+                        royal: {
+                            gold: "#C7A76D",
+                            bronze: "#B47B64",
+                            cream: "#E6E2D3",
+                            brown: "#6B5A48",
+                            darkBrown: "#4A3B2A",
+                        },
+                        magic: {
+                            purple: "#8A7D9B",
+                            blue: "#5A5E7A",
+                            dark: "#2E2E3A",
+                            lightDark: "#40404F",
+                            glow: "#C4B9DB",
+                        },
                     },
                     fontFamily: {
                         sans: ["Inter", "system-ui", "sans-serif"],
-                        magic: ["Ma Shan Zheng", "cursive"]
-                    }
-                }
-            }
+                        magic: ["Ma Shan Zheng", "cursive"],
+                    },
+                    animation: {
+                        float: "float 6s ease-in-out infinite",
+                        "float-slow": "float 8s ease-in-out infinite",
+                        "float-fast": "float 4s ease-in-out infinite",
+                        glow: "glow 2s ease-in-out infinite alternate",
+                        "pulse-slow": "pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+                        "fade-in-up": "fadeInUp 1s ease-out forwards",
+                        spell: "spell 3s ease-in-out infinite",
+                    },
+                    keyframes: {
+                        float: {
+                            "0%, 100%": { transform: "translateY(0)" },
+                            "50%": { transform: "translateY(-20px)" },
+                        },
+                        glow: {
+                            "0%": { boxShadow: "0 0 5px rgba(255, 215, 0, 0.5)" },
+                            "100%": { boxShadow: "0 0 20px rgba(255, 215, 0, 0.8)" },
+                        },
+                        fadeInUp: {
+                            "0%": { opacity: "0", transform: "translateY(20px)" },
+                            "100%": { opacity: "1", transform: "translateY(0)" },
+                        },
+                        spell: {
+                            "0%, 100%": { textShadow: "0 0 10px rgba(255, 215, 0, 0.7)" },
+                            "50%": { textShadow: "0 0 20px rgba(255, 215, 0, 0.9), 0 0 30px rgba(255, 215, 0, 0.5)" },
+                        },
+                    },
+                },
+            },
         };
     </script>
     <link rel="stylesheet" href="../assets/css/base.css" />
@@ -29,7 +67,8 @@
     <link rel="stylesheet" href="../assets/css/pages/user-profile.css" />
 </head>
 <body class="font-sans min-h-screen flex flex-col theme-royal">
-    <header class="sticky top-0 z-50 bg-dark/80 backdrop-blur border-b border-royal-gold/30 shadow-lg">
+    <canvas id="starfield"></canvas>
+    <header class="sticky top-0 z-[90] bg-dark/80 backdrop-blur border-b border-royal-gold/30 shadow-lg">
         <div class="container mx-auto px-4 py-3 flex justify-between items-center">
             <div class="flex items-center space-x-3">
                 <img src="../assets/icons/badge.png" alt="魔法学院徽章" class="h-10 w-10 object-contain" />
@@ -48,20 +87,57 @@
                 </a>
             </nav>
 
-            <div id="user-area" class="flex items-center space-x-4 hidden">
-                <img id="user-avatar" src="../assets/icons/badge.png" alt="用户头像" class="h-10 w-10 rounded-full border-2 border-royal-gold cursor-pointer object-cover" />
-                <div class="flex flex-col items-end">
-                    <p id="username-display" class="font-bold text-white">用户名</p>
-                    <button id="logout-btn" class="text-xs text-gray-400 hover:text-white">退出登录</button>
+            <div class="flex items-center space-x-4">
+                <div id="guest-area" class="flex items-center space-x-3">
+                    <button id="login-btn" class="px-4 py-2 bg-royal-gold text-dark font-bold rounded-full hover:bg-royal-gold/90 transition-all duration-300 transform hover:scale-105">
+                        <i class="fas fa-sign-in-alt mr-1"></i>登录
+                    </button>
+                    <button id="register-btn" class="px-4 py-2 bg-transparent border border-royal-gold text-royal-gold font-bold rounded-full hover:bg-royal-gold/10 transition-all duration-300">
+                        <i class="fas fa-user-plus mr-1"></i>注册
+                    </button>
                 </div>
-            </div>
 
-            <div id="guest-area" class="flex items-center space-x-3">
-                <button id="login-btn" class="px-4 py-2 bg-transparent border border-royal-gold text-royal-gold rounded-lg hover:bg-royal-gold/10 transition-colors duration-300">
-                    登录
-                </button>
-                <button id="register-btn" class="px-4 py-2 bg-royal-gold text-dark font-bold rounded-lg hover:bg-royal-gold/90 transition-colors duration-300">
-                    注册
+                <div id="user-area" class="flex items-center space-x-4 hidden">
+                    <div class="relative z-[100]">
+                        <button id="notification-btn" class="relative text-white hover:text-royal-gold transition-colors duration-300" aria-label="通知">
+                            <i class="fas fa-bell text-xl"></i>
+                            <span id="notification-badge" class="hidden absolute -top-1 -right-1 min-w-[1rem] h-4 px-1 bg-red-500 rounded-full text-xs flex items-center justify-center"></span>
+                        </button>
+                        <div id="notification-panel" class="hidden absolute right-0 mt-3 w-80 max-w-[90vw] bg-dark border border-royal-gold/30 rounded-xl shadow-2xl z-[110]">
+                            <div class="px-4 py-3 border-b border-royal-gold/20">
+                                <h4 class="text-sm font-bold text-royal-gold">互动通知</h4>
+                            </div>
+                            <div class="px-4 py-6 text-sm text-gray-400 text-center">个人中心暂不展示通知明细</div>
+                        </div>
+                    </div>
+                    <div class="relative">
+                        <img id="user-avatar" src="../assets/icons/badge.png" alt="用户头像" class="h-10 w-10 rounded-full border-2 border-royal-gold cursor-pointer object-cover" />
+                    </div>
+                    <div class="text-left">
+                        <p id="username-display" class="font-bold text-white">用户名</p>
+                        <p class="text-xs text-gray-400">学院成员</p>
+                    </div>
+                    <div class="relative group">
+                        <button class="text-white hover:text-royal-gold transition-colors duration-300">
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="absolute right-0 mt-2 w-48 bg-dark border border-royal-gold/30 rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 transform translate-y-2 group-hover:translate-y-0">
+                            <a href="user_profile.html" class="block px-4 py-2 text-sm text-white hover:bg-royal-gold/10 hover:text-royal-gold">
+                                <i class="fas fa-user mr-2"></i>个人资料
+                            </a>
+                            <a href="settings.html" class="block px-4 py-2 text-sm text-white hover:bg-royal-gold/10 hover:text-royal-gold">
+                                <i class="fas fa-cog mr-2"></i>设置
+                            </a>
+                            <div class="border-t border-royal-gold/20 my-1"></div>
+                            <button id="logout-btn" class="w-full text-left px-4 py-2 text-sm text-white hover:bg-royal-gold/10 hover:text-royal-gold">
+                                <i class="fas fa-sign-out-alt mr-2"></i>退出登录
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="text-white hover:text-royal-gold text-xl">
+                    <i class="fas fa-bars"></i>
                 </button>
             </div>
         </div>
@@ -70,7 +146,7 @@
     <main class="flex-1 container mx-auto px-4 py-8">
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
             <div class="lg:col-span-1">
-                <div class="bg-dark rounded-xl border border-royal-gold/30 p-6 shadow-lg">
+                <div class="bg-lightDark/70 backdrop-blur rounded-xl border border-royal-gold/30 p-6 shadow-lg card-hover">
                     <div class="flex flex-col items-center">
                         <img id="profile-avatar" src="../assets/icons/badge.png" alt="用户头像" class="h-32 w-32 rounded-full border-4 border-royal-gold object-cover mb-4" />
                         <h2 id="profile-username" class="text-2xl font-bold text-white mb-1">用户名</h2>
@@ -93,7 +169,7 @@
                     </div>
                 </div>
 
-                <div class="bg-dark rounded-xl border border-royal-gold/30 p-4 shadow-lg mt-6">
+                <div class="bg-lightDark/70 backdrop-blur rounded-xl border border-royal-gold/30 p-4 shadow-lg mt-6 card-hover">
                     <div id="profile-filter-buttons" class="space-y-3">
                         <button type="button" class="profile-filter-btn w-full text-left px-4 py-3 rounded-lg border border-royal-gold/30 text-white hover:bg-royal-gold/10 transition-all duration-300" data-tab="my-posts">
                             <i class="fas fa-file-alt text-royal-gold mr-2"></i>我发布的帖子
@@ -112,7 +188,7 @@
             </div>
 
             <div class="lg:col-span-3">
-                <div class="bg-dark rounded-xl border border-royal-gold/30 p-6 shadow-lg mb-8">
+                <div class="bg-lightDark/70 backdrop-blur rounded-xl border border-royal-gold/30 p-6 shadow-lg mb-8">
                     <h3 id="profile-list-title" class="text-xl font-bold text-white mb-6 flex items-center">
                         <i class="fas fa-file-alt text-royal-gold mr-2"></i>我发布的帖子
                     </h3>
@@ -136,12 +212,29 @@
                             <p>你还没有评论过帖子</p>
                         </div>
                     </div>
+                    <div id="profile-pagination" class="hidden flex items-center justify-center gap-2 pt-8">
+                        <button
+                            id="profile-page-prev"
+                            class="px-4 py-2 bg-transparent border border-royal-gold text-royal-gold rounded-lg hover:bg-royal-gold/10 transition-all duration-300"
+                            type="button"
+                        >
+                            上一页
+                        </button>
+                        <div id="profile-page-numbers" class="flex items-center gap-2"></div>
+                        <button
+                            id="profile-page-next"
+                            class="px-4 py-2 bg-transparent border border-royal-gold text-royal-gold rounded-lg hover:bg-royal-gold/10 transition-all duration-300"
+                            type="button"
+                        >
+                            下一页
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
     </main>
 
-    <footer class="bg-dark/80 backdrop-blur border-t border-royal-gold/30 py-8 mt-8">
+    <footer class="bg-dark/80 backdrop-blur border-t border-royal-gold/30 py-8">
         <div class="container mx-auto px-4">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
                 <div>
@@ -165,7 +258,7 @@
                 </div>
             </div>
             <div class="mt-8 pt-6 border-t border-gray-800 text-center text-gray-500 text-sm">
-                <p>© 2024 皇族魔法学院 版权所有</p>
+                <p>© 2024 皇族魔法学院 版权所有 | 魔法学院校园论坛</p>
             </div>
         </div>
     </footer>
