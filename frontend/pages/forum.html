@@ -501,7 +501,7 @@
                                 src="../assets/icons/badge.png"
                                 alt="头像选项"
                                 class="h-16 w-16 rounded-full cursor-pointer border-2 border-transparent hover:border-royal-gold"
-                                data-avatar="../assets/images/npc_card.jpg"
+                                data-avatar="/assets/images/npc_card.jpg"
                             />
                             <img
                                 src="../assets/icons/badge.png"
@@ -582,19 +582,19 @@
                         <div class="space-y-3">
                             <div class="flex justify-between items-center">
                                 <span class="text-gray-300">注册成员</span>
-                                <span class="font-bold text-white">1,283</span>
+                                <span id="stats-registered-members" class="font-bold text-white">0</span>
                             </div>
                             <div class="flex justify-between items-center">
                                 <span class="text-gray-300">今日新帖</span>
-                                <span class="font-bold text-white">42</span>
+                                <span id="stats-today-new-posts" class="font-bold text-white">0</span>
                             </div>
                             <div class="flex justify-between items-center">
                                 <span class="text-gray-300">总话题数</span>
-                                <span class="font-bold text-white">8,756</span>
+                                <span id="stats-total-topics" class="font-bold text-white">0</span>
                             </div>
                             <div class="flex justify-between items-center">
                                 <span class="text-gray-300">今日在线</span>
-                                <span class="font-bold text-green-400">89</span>
+                                <span id="stats-active-today" class="font-bold text-green-400">0</span>
                             </div>
                         </div>
                     </div>
@@ -656,41 +656,24 @@
                     <div
                         class="bg-lightDark/70 backdrop-blur border border-royal-gold/30 rounded-xl p-6 shadow-lg card-hover"
                     >
-                        <h3 class="text-xl font-bold text-royal-gold mb-4">
-                            最新活动
-                        </h3>
-                        <div class="space-y-4">
-                            <div class="flex items-center space-x-3">
-                                <div
-                                    class="h-12 w-12 bg-royal-gold/20 rounded-lg flex items-center justify-center text-royal-gold"
-                                >
-                                    <i class="fas fa-trophy text-xl"></i>
-                                </div>
-                                <div>
-                                    <h4 class="font-bold text-white">
-                                        学院技能大赛
-                                    </h4>
-                                    <p class="text-xs text-gray-400">
-                                        3天后开始
-                                    </p>
-                                </div>
-                            </div>
-                            <div class="flex items-center space-x-3">
-                                <div
-                                    class="h-12 w-12 bg-royal-gold/20 rounded-lg flex items-center justify-center text-royal-gold"
-                                >
-                                    <i class="fas fa-users text-xl"></i>
-                                </div>
-                                <div>
-                                    <h4 class="font-bold text-white">
-                                        新生交流会
-                                    </h4>
-                                    <p class="text-xs text-gray-400">
-                                        本周六 14:00
-                                    </p>
-                                </div>
-                            </div>
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-xl font-bold text-royal-gold">
+                                最新活动
+                            </h3>
+                            <span id="activity-admin-badge" class="hidden text-xs px-2 py-1 rounded-full bg-royal-gold/20 text-royal-gold">管理员</span>
                         </div>
+                        <form id="activity-form" class="hidden space-y-2 mb-4 p-3 rounded-lg border border-royal-gold/20 bg-dark/30">
+                            <input id="activity-title" type="text" maxlength="120" placeholder="活动标题" class="w-full px-3 py-2 bg-lightDark border border-royal-gold/30 rounded-lg forum-fixed-input" />
+                            <input id="activity-schedule" type="text" maxlength="80" placeholder="时间说明（如 本周六 14:00）" class="w-full px-3 py-2 bg-lightDark border border-royal-gold/30 rounded-lg forum-fixed-input" />
+                            <select id="activity-icon" class="w-full px-3 py-2 bg-lightDark border border-royal-gold/30 rounded-lg forum-fixed-input">
+                                <option value="fa-calendar-alt">日历</option>
+                                <option value="fa-trophy">奖杯</option>
+                                <option value="fa-users">用户</option>
+                                <option value="fa-star">星标</option>
+                            </select>
+                            <button type="submit" class="w-full py-2 bg-royal-gold text-dark font-bold rounded-lg hover:bg-royal-gold/90">发布活动</button>
+                        </form>
+                        <div id="activities-list" class="space-y-4"></div>
                     </div>
                 </aside>
 
@@ -935,50 +918,68 @@
                             <a
                                 href="#"
                                 class="flex items-center justify-between p-2 hover:bg-royal-gold/10 rounded-lg transition-colors duration-300 category-item"
-                                data-tag="吐槽区域"
+                                data-tag="magic-theory"
                             >
                                 <div class="flex items-center space-x-3">
-                                    <i
-                                        class="fas fa-comment-dots text-royal-gold"
-                                    ></i>
-                                    <span>吐槽区域</span>
+                                    <i class="fas fa-book text-royal-gold"></i>
+                                    <span>魔法理论研究</span>
                                 </div>
-                                <span class="text-gray-400 text-sm">123</span>
+                                <span class="text-gray-400 text-sm category-count" data-tag-count="magic-theory">0</span>
                             </a>
                             <a
                                 href="#"
                                 class="flex items-center justify-between p-2 hover:bg-royal-gold/10 rounded-lg transition-colors duration-300 category-item"
-                                data-tag="学生互动"
+                                data-tag="spells"
                             >
                                 <div class="flex items-center space-x-3">
-                                    <i class="fas fa-users text-royal-gold"></i>
-                                    <span>学生互动</span>
+                                    <i class="fas fa-wand-magic-sparkles text-royal-gold"></i>
+                                    <span>咒语与魔法实践</span>
                                 </div>
-                                <span class="text-gray-400 text-sm">245</span>
+                                <span class="text-gray-400 text-sm category-count" data-tag-count="spells">0</span>
                             </a>
                             <a
                                 href="#"
                                 class="flex items-center justify-between p-2 hover:bg-royal-gold/10 rounded-lg transition-colors duration-300 category-item"
-                                data-tag="主要研究"
+                                data-tag="potions"
                             >
                                 <div class="flex items-center space-x-3">
                                     <i class="fas fa-flask text-royal-gold"></i>
-                                    <span>主要研究</span>
+                                    <span>魔药学交流</span>
                                 </div>
-                                <span class="text-gray-400 text-sm">187</span>
+                                <span class="text-gray-400 text-sm category-count" data-tag-count="potions">0</span>
                             </a>
                             <a
                                 href="#"
                                 class="flex items-center justify-between p-2 hover:bg-royal-gold/10 rounded-lg transition-colors duration-300 category-item"
-                                data-tag="支线研究"
+                                data-tag="creatures"
                             >
                                 <div class="flex items-center space-x-3">
-                                    <i
-                                        class="fas fa-lightbulb text-royal-gold"
-                                    ></i>
-                                    <span>支线研究</span>
+                                    <i class="fas fa-dragon text-royal-gold"></i>
+                                    <span>神奇动物研究</span>
                                 </div>
-                                <span class="text-gray-400 text-sm">98</span>
+                                <span class="text-gray-400 text-sm category-count" data-tag-count="creatures">0</span>
+                            </a>
+                            <a
+                                href="#"
+                                class="flex items-center justify-between p-2 hover:bg-royal-gold/10 rounded-lg transition-colors duration-300 category-item"
+                                data-tag="study-tips"
+                            >
+                                <div class="flex items-center space-x-3">
+                                    <i class="fas fa-graduation-cap text-royal-gold"></i>
+                                    <span>学习心得分享</span>
+                                </div>
+                                <span class="text-gray-400 text-sm category-count" data-tag-count="study-tips">0</span>
+                            </a>
+                            <a
+                                href="#"
+                                class="flex items-center justify-between p-2 hover:bg-royal-gold/10 rounded-lg transition-colors duration-300 category-item"
+                                data-tag="other"
+                            >
+                                <div class="flex items-center space-x-3">
+                                    <i class="fas fa-ellipsis text-royal-gold"></i>
+                                    <span>其他</span>
+                                </div>
+                                <span class="text-gray-400 text-sm category-count" data-tag-count="other">0</span>
                             </a>
                         </div>
 
@@ -990,132 +991,29 @@
                         id="announcements"
                         class="bg-lightDark/70 backdrop-blur border border-royal-gold/30 rounded-xl p-6 shadow-lg card-hover relative overflow-hidden"
                     >
-                        <h3 class="text-xl font-bold text-royal-gold mb-4">
-                            学院公告
-                        </h3>
-
-                        <!-- 公告小海报容器 -->
-                        <div class="poster-container">
-                            <!-- 浮动动画样式 -->
-                            
-
-                            <!-- 公告海报 1 (置顶) -->
-                            <div
-                                class="poster-card w-full bg-gradient-to-br from-darkBlue/80 to-purple/30 border border-royal-gold/40 rounded-lg p-4 shadow-lg"
-                            >
-                                <div class="flex items-start space-x-3">
-                                    <div
-                                        class="bg-royal-gold/20 rounded-full p-2 flex-shrink-0"
-                                    >
-                                        <i
-                                            class="fas fa-book text-royal-gold"
-                                        ></i>
-                                    </div>
-                                    <div class="flex-1">
-                                        <h4
-                                            class="font-bold text-white text-sm mb-1"
-                                        >
-                                            （待修改）
-                                        </h4>
-                                        <p
-                                            class="text-xs text-gray-300 mb-2 line-clamp-2"
-                                        >
-                                            （待修改）
-                                        </p>
-                                        <div
-                                            class="flex justify-between items-center"
-                                        >
-                                            <span
-                                                class="text-xs text-royal-gold"
-                                                >10月29日</span
-                                            >
-                                            <span
-                                                class="text-xs bg-royal-gold/20 text-royal-gold px-2 py-0.5 rounded-full"
-                                                >学术</span
-                                            >
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- 公告海报 2 -->
-                            <div
-                                class="poster-card w-full bg-gradient-to-br from-darkGreen/80 to-teal/30 border border-royal-gold/40 rounded-lg p-4 shadow-lg"
-                            >
-                                <div class="flex items-start space-x-3">
-                                    <div
-                                        class="bg-royal-gold/20 rounded-full p-2 flex-shrink-0"
-                                    >
-                                        <i
-                                            class="fas fa-scroll text-royal-gold"
-                                        ></i>
-                                    </div>
-                                    <div class="flex-1">
-                                        <h4
-                                            class="font-bold text-white text-sm mb-1"
-                                        >
-                                            （待修改）
-                                        </h4>
-                                        <p
-                                            class="text-xs text-gray-300 mb-2 line-clamp-2"
-                                        >
-                                            （待修改）
-                                        </p>
-                                        <div
-                                            class="flex justify-between items-center"
-                                        >
-                                            <span
-                                                class="text-xs text-royal-gold"
-                                                >10月28日</span
-                                            >
-                                            <span
-                                                class="text-xs bg-royal-gold/20 text-royal-gold px-2 py-0.5 rounded-full"
-                                                >活动</span
-                                            >
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- 公告海报 3 -->
-                            <div
-                                class="poster-card w-full bg-gradient-to-br from-darkRed/80 to-orange/30 border border-royal-gold/40 rounded-lg p-4 shadow-lg"
-                            >
-                                <div class="flex items-start space-x-3">
-                                    <div
-                                        class="bg-royal-gold/20 rounded-full p-2 flex-shrink-0"
-                                    >
-                                        <i
-                                            class="fas fa-fire text-royal-gold"
-                                        ></i>
-                                    </div>
-                                    <div class="flex-1">
-                                        <h4
-                                            class="font-bold text-white text-sm mb-1"
-                                        >
-                                            （待修改）
-                                        </h4>
-                                        <p
-                                            class="text-xs text-gray-300 mb-2 line-clamp-2"
-                                        >
-                                            （待修改）
-                                        </p>
-                                        <div
-                                            class="flex justify-between items-center"
-                                        >
-                                            <span
-                                                class="text-xs text-royal-gold"
-                                                >10月25日</span
-                                            >
-                                            <span
-                                                class="text-xs bg-royal-gold/20 text-royal-gold px-2 py-0.5 rounded-full"
-                                                >重要</span
-                                            >
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-xl font-bold text-royal-gold">
+                                学院公告
+                            </h3>
+                            <span id="announcement-admin-badge" class="hidden text-xs px-2 py-1 rounded-full bg-royal-gold/20 text-royal-gold">管理员</span>
                         </div>
+
+                        <form id="announcement-form" class="hidden space-y-3 mb-4 p-3 rounded-lg border border-royal-gold/20 bg-dark/30">
+                            <input id="announcement-title" type="text" maxlength="120" placeholder="公告标题" class="w-full px-3 py-2 bg-lightDark border border-royal-gold/30 rounded-lg forum-fixed-input" />
+                            <textarea id="announcement-content" rows="3" maxlength="600" placeholder="公告内容" class="w-full px-3 py-2 bg-lightDark border border-royal-gold/30 rounded-lg forum-fixed-input"></textarea>
+                            <div class="grid grid-cols-2 gap-2">
+                                <select id="announcement-type" class="w-full px-3 py-2 bg-lightDark border border-royal-gold/30 rounded-lg forum-fixed-input">
+                                    <option value="通知">通知</option>
+                                    <option value="学术">学术</option>
+                                    <option value="活动">活动</option>
+                                    <option value="重要">重要</option>
+                                </select>
+                                <input id="announcement-date-text" type="text" placeholder="显示日期（如 03月10日）" class="w-full px-3 py-2 bg-lightDark border border-royal-gold/30 rounded-lg forum-fixed-input" />
+                            </div>
+                            <button id="announcement-create-btn" type="submit" class="w-full py-2 bg-royal-gold text-dark font-bold rounded-lg hover:bg-royal-gold/90">发布公告</button>
+                        </form>
+
+                        <div id="announcements-list" class="poster-container"></div>
                     </div>
 
                     <!-- 活跃用户 -->
@@ -1195,7 +1093,7 @@
         <!-- 发帖模态框 -->
         <div
             id="create-post-modal"
-            class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 opacity-0 invisible transition-all duration-300"
+            class="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-md opacity-0 invisible transition-all duration-300"
         >
             <div
                 class="bg-dark border border-royal-gold/30 rounded-xl shadow-2xl w-full max-w-2xl mx-4 transform scale-95 transition-all duration-300 max-h-[90vh] overflow-auto"
@@ -1425,4 +1323,5 @@
         <script type="module" src="../assets/js/pages/forum-page.js"></script>
 </body>
 </html>
+
 

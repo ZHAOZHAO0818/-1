@@ -7,6 +7,9 @@ const { connectDB } = require('./config/db');
 // 路由模块
 const authRoutes = require('./routes/auth');
 const postsRoutes = require('./routes/posts');
+const announcementsRoutes = require('./routes/announcements');
+const activitiesRoutes = require('./routes/activities');
+const { ensureAdminUser } = require('./services/authService');
 // 安全相关中间件（CORS、限流、HTTPS 强制、安全头）
 const {
   corsMiddleware,
@@ -39,6 +42,8 @@ app.use('/api/login', authLimiter);
 // API 路由挂载
 app.use('/api', authRoutes);
 app.use('/api/posts', postsRoutes);
+app.use('/api/announcements', announcementsRoutes);
+app.use('/api/activities', activitiesRoutes);
 
 // 健康检查：部署后可用于探活
 app.get('/health', (req, res) => {
@@ -73,6 +78,7 @@ app.use(errorHandler);
 async function startServer() {
   // 先连数据库，连不上直接退出，避免“服务启动但不可用”
   await connectDB();
+  await ensureAdminUser();
   app.listen(env.PORT, () => {
     console.log(`Server started: http://localhost:${env.PORT}`);
   });

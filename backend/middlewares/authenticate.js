@@ -19,6 +19,7 @@ function authenticate(req, res, next) {
       id: payload.sub,
       username: payload.username,
       email: payload.email,
+      role: payload.role || 'user',
     };
     return next();
   } catch (error) {

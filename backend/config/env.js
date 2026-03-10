@@ -13,6 +13,9 @@ const env = {
   CORS_ORIGIN: process.env.CORS_ORIGIN || '*',
   JWT_SECRET: process.env.JWT_SECRET || 'change_me_in_production',
   JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '7d',
+  ADMIN_USERNAME: process.env.ADMIN_USERNAME || 'admin',
+  ADMIN_PASSWORD: process.env.ADMIN_PASSWORD || 'Admin@123456',
+  ADMIN_EMAIL: process.env.ADMIN_EMAIL || 'admin@magicacademy.com',
   // 生产环境默认强制 HTTPS，开发环境按 REQUIRE_HTTPS 显式配置
   REQUIRE_HTTPS:
     String(process.env.REQUIRE_HTTPS || '').toLowerCase() === 'true' ||

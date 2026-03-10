@@ -17,6 +17,10 @@ async function fetchPosts(params = {}) {
   return request(`/posts${toQueryString(params)}`, { method: 'GET' });
 }
 
+async function fetchForumStats() {
+  return request('/posts/stats', { method: 'GET' });
+}
+
 async function createPost(payload) {
   return request('/posts', {
     method: 'POST',
@@ -56,6 +60,7 @@ async function sharePost(postId) {
 
 export {
   fetchPosts,
+  fetchForumStats,
   createPost,
   fetchPost,
   addComment,

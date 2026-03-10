@@ -13,7 +13,7 @@
                         "指导学生在专业竞赛中取得优异成绩",
                         "参与编写多本专业教材",
                     ],
-                    avatar: "../assets/images/npc_card.jpg",
+                    avatar: "/assets/images/npc_card.jpg",
                 },
                 teacher2: {
                     name: "教师名称2",
@@ -26,7 +26,7 @@
                         "建立专业实践教学体系",
                         "培养了众多优秀毕业生",
                     ],
-                    avatar: "../assets/images/npc_card.jpg",
+                    avatar: "/assets/images/npc_card.jpg",
                 },
                 teacher3: {
                     name: "教师名称3",
@@ -39,7 +39,7 @@
                         "建立校企合作实践基地",
                         "担任专业评审委员会成员",
                     ],
-                    avatar: "../assets/images/npc_card.jpg",
+                    avatar: "/assets/images/npc_card.jpg",
                 },
                 teacher4: {
                     name: "教师名称4",
@@ -52,7 +52,7 @@
                         "参与制定专业人才培养方案",
                         "推动专业国际化合作",
                     ],
-                    avatar: "../assets/images/npc_card.jpg",
+                    avatar: "/assets/images/npc_card.jpg",
                 },
                 teacher5: {
                     name: "教师名称5",
@@ -65,7 +65,7 @@
                         "获得校级教学技能大赛奖项",
                         "建立专业学习社区",
                     ],
-                    avatar: "../assets/images/npc_card.jpg",
+                    avatar: "/assets/images/npc_card.jpg",
                 },
                 teacher6: {
                     name: "教师名称6",
@@ -78,7 +78,7 @@
                         "推动课程思政建设",
                         "建立学生支持服务体系",
                     ],
-                    avatar: "../assets/images/npc_card.jpg",
+                    avatar: "/assets/images/npc_card.jpg",
                 },
             };
 
@@ -349,7 +349,7 @@
                     <div class="grid md:grid-cols-2 gap-8">
                         <div>
                             <div class="relative">
-                                <img src="${teacher.avatar}" alt="${teacher.name}" class="w-full h-[420px] object-cover rounded-xl border-2 border-accent shadow-accent" onerror="this.src='../assets/images/npc_card.jpg'">
+                                <img src="${teacher.avatar}" alt="${teacher.name}" class="w-full h-[420px] object-cover rounded-xl border-2 border-accent shadow-accent" onerror="this.src='/assets/images/npc_card.jpg'">
                                 <div class="absolute top-4 left-4 bg-accent text-main px-3 py-1 rounded-full text-sm font-bold">
                                     ${teacher.category}
                                 </div>
@@ -391,4 +391,5 @@
                 setupTabs();
                 setupTeacherFilter();
             });
+
 

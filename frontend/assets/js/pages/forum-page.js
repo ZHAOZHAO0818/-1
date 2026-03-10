@@ -1,6 +1,7 @@
 ﻿import { login, register, me } from '../api/auth.js';
 import {
   fetchPosts,
+  fetchForumStats,
   createPost,
   addComment,
   likePost,
@@ -11,23 +12,36 @@ import {
 import { clearToken } from '../api/client.js';
 import { showToast } from '../modules/toast.js';
 import { initAuthModal } from '../modules/auth-modal.js';
+import { fetchAnnouncements, createAnnouncement } from '../api/announcements.js';
+import { fetchActivities, createActivity } from '../api/activities.js';
 
-const CATEGORY_TAG_MAP = {
-  'magic-theory': '主要研究',
-  spells: '主要研究',
-  potions: '主要研究',
-  creatures: '支线研究',
-  'study-tips': '学生互动',
-  other: '吐槽区域',
-  general: '吐槽区域',
-  吐槽区域: '吐槽区域',
-  学生互动: '学生互动',
-  主要研究: '主要研究',
-  支线研究: '支线研究',
+const CATEGORY_LABEL_MAP = {
+  'magic-theory': '魔法理论研究',
+  spells: '咒语与魔法实践',
+  potions: '魔药学交流',
+  creatures: '神奇动物研究',
+  'study-tips': '学习心得分享',
+  other: '其他',
+};
+
+const LEGACY_CATEGORY_KEY_MAP = {
+  吐槽区域: 'other',
+  学生互动: 'study-tips',
+  主要研究: 'magic-theory',
+  支线研究: 'creatures',
+  魔法理论研究: 'magic-theory',
+  咒语与魔法实践: 'spells',
+  魔药学交流: 'potions',
+  神奇动物研究: 'creatures',
+  学习心得分享: 'study-tips',
+  其他: 'other',
+  general: 'other',
 };
 
 const state = {
   posts: [],
+  announcements: [],
+  activities: [],
   activeTag: '',
   searchKeyword: '',
   currentUser: null,
@@ -42,9 +56,25 @@ function escapeHTML(input) {
     .replace(/'/g, '&#39;');
 }
 
-function normalizeTag(category) {
+function normalizeCategoryKey(category) {
   const key = String(category || 'general').trim();
-  return CATEGORY_TAG_MAP[key] || '吐槽区域';
+  if (CATEGORY_LABEL_MAP[key]) {
+    return key;
+  }
+  return LEGACY_CATEGORY_KEY_MAP[key] || 'other';
+}
+
+function getCategoryLabel(category) {
+  return CATEGORY_LABEL_MAP[normalizeCategoryKey(category)] || '其他';
+}
+
+function formatNumber(value) {
+  const num = Number(value) || 0;
+  return num.toLocaleString();
+}
+
+function isAdminUser() {
+  return state.currentUser?.role === 'admin';
 }
 
 function getTrendingListContainer() {
@@ -94,6 +124,21 @@ function updateUserInterface() {
     userSection?.classList.add('hidden');
     guestSection?.classList.remove('hidden');
   }
+  const badge = document.getElementById('announcement-admin-badge');
+  const form = document.getElementById('announcement-form');
+  const activityBadge = document.getElementById('activity-admin-badge');
+  const activityForm = document.getElementById('activity-form');
+  if (isAdminUser()) {
+    badge?.classList.remove('hidden');
+    form?.classList.remove('hidden');
+    activityBadge?.classList.remove('hidden');
+    activityForm?.classList.remove('hidden');
+  } else {
+    badge?.classList.add('hidden');
+    form?.classList.add('hidden');
+    activityBadge?.classList.add('hidden');
+    activityForm?.classList.add('hidden');
+  }
 }
 
 function formatDate(isoString) {
@@ -112,13 +157,14 @@ function buildPostCard(post) {
   card.className =
     'bg-lightDark/70 backdrop-blur border border-royal-gold/30 rounded-xl p-6 shadow-lg card-hover forum-post';
   card.dataset.id = post.id;
-  card.dataset.tag = normalizeTag(post.category);
-  card.dataset.category = String(post.category || 'general');
+  const normalizedCategory = normalizeCategoryKey(post.category);
+  card.dataset.tag = normalizedCategory;
+  card.dataset.category = normalizedCategory;
 
   const title = escapeHTML(post.title);
   const content = escapeHTML(post.content);
   const author = escapeHTML(post.author);
-  const category = escapeHTML(post.category || 'general');
+  const category = escapeHTML(getCategoryLabel(post.category));
   const createdAt = formatDate(post.created_at);
   const commentsCount = Array.isArray(post.comments) ? post.comments.length : 0;
 
@@ -188,7 +234,7 @@ function renderPosts() {
 
   const keyword = state.searchKeyword.trim().toLowerCase();
   const filtered = state.posts.filter((post) => {
-    const matchesTag = !state.activeTag || normalizeTag(post.category) === state.activeTag;
+    const matchesTag = !state.activeTag || normalizeCategoryKey(post.category) === state.activeTag;
     if (!matchesTag) {
       return false;
     }
@@ -197,7 +243,7 @@ function renderPosts() {
       return true;
     }
 
-    return [post.title, post.content, post.author, post.category, normalizeTag(post.category)]
+    return [post.title, post.content, post.author, post.category, getCategoryLabel(post.category)]
       .map((item) => String(item || '').toLowerCase())
       .some((item) => item.includes(keyword));
   });
@@ -214,9 +260,157 @@ function renderPosts() {
   });
 }
 
+function updateCategoryCounts() {
+  const counters = {
+    'magic-theory': 0,
+    spells: 0,
+    potions: 0,
+    creatures: 0,
+    'study-tips': 0,
+    other: 0,
+  };
+
+  state.posts.forEach((post) => {
+    const tag = normalizeCategoryKey(post.category);
+    counters[tag] = (counters[tag] || 0) + 1;
+  });
+
+  document.querySelectorAll('.category-count[data-tag-count]').forEach((node) => {
+    const tag = node.getAttribute('data-tag-count');
+    node.textContent = formatNumber(counters[tag] || 0);
+  });
+}
+
+async function updateForumStats() {
+  const result = await fetchForumStats();
+  const stats = result?.data || {};
+  const mapping = {
+    'stats-registered-members': stats.registeredMembers,
+    'stats-today-new-posts': stats.todayNewPosts,
+    'stats-total-topics': stats.totalTopics,
+    'stats-active-today': stats.activeToday,
+  };
+
+  Object.entries(mapping).forEach(([id, value]) => {
+    const node = document.getElementById(id);
+    if (node) {
+      node.textContent = formatNumber(value);
+    }
+  });
+}
+
+function getAnnouncementVisual(type) {
+  const styles = {
+    学术: {
+      gradient: 'from-darkBlue/80 to-purple/30',
+      icon: 'fa-book',
+    },
+    活动: {
+      gradient: 'from-darkGreen/80 to-teal/30',
+      icon: 'fa-scroll',
+    },
+    重要: {
+      gradient: 'from-darkRed/80 to-orange/30',
+      icon: 'fa-fire',
+    },
+    通知: {
+      gradient: 'from-lightDark/90 to-dark/70',
+      icon: 'fa-bullhorn',
+    },
+  };
+  return styles[type] || styles.通知;
+}
+
+function renderAnnouncements() {
+  const list = document.getElementById('announcements-list');
+  if (!list) {
+    return;
+  }
+  list.innerHTML = '';
+
+  if (!state.announcements.length) {
+    const empty = document.createElement('div');
+    empty.className = 'text-xs text-gray-400 py-2';
+    empty.textContent = '暂无公告';
+    list.appendChild(empty);
+    return;
+  }
+
+  state.announcements.slice(0, 6).forEach((item) => {
+    const visual = getAnnouncementVisual(item.type);
+    const card = document.createElement('div');
+    card.className = `poster-card w-full bg-gradient-to-br ${visual.gradient} border border-royal-gold/40 rounded-lg p-4 shadow-lg`;
+    card.innerHTML = `
+      <div class="flex items-start space-x-3">
+        <div class="bg-royal-gold/20 rounded-full p-2 flex-shrink-0">
+          <i class="fas ${visual.icon} text-royal-gold"></i>
+        </div>
+        <div class="flex-1">
+          <h4 class="font-bold text-white text-sm mb-1">${escapeHTML(item.title)}</h4>
+          <p class="text-xs text-gray-300 mb-2 line-clamp-2">${escapeHTML(item.content)}</p>
+          <div class="flex justify-between items-center">
+            <span class="text-xs text-royal-gold">${escapeHTML(item.date_text || formatDate(item.created_at))}</span>
+            <span class="text-xs bg-royal-gold/20 text-royal-gold px-2 py-0.5 rounded-full">${escapeHTML(item.type || '通知')}</span>
+          </div>
+        </div>
+      </div>
+    `;
+    list.appendChild(card);
+  });
+}
+
+async function loadAnnouncements() {
+  const result = await fetchAnnouncements();
+  state.announcements = Array.isArray(result.data) ? result.data : [];
+  renderAnnouncements();
+}
+
+function renderActivities() {
+  const list = document.getElementById('activities-list');
+  if (!list) {
+    return;
+  }
+  list.innerHTML = '';
+
+  if (!state.activities.length) {
+    const empty = document.createElement('div');
+    empty.className = 'text-xs text-gray-400 py-1';
+    empty.textContent = '暂无活动';
+    list.appendChild(empty);
+    return;
+  }
+
+  state.activities.slice(0, 6).forEach((item) => {
+    const row = document.createElement('div');
+    row.className = 'flex items-center space-x-3';
+    row.innerHTML = `
+      <div class="h-12 w-12 bg-royal-gold/20 rounded-lg flex items-center justify-center text-royal-gold">
+        <i class="fas ${escapeHTML(item.icon || 'fa-calendar-alt')} text-xl"></i>
+      </div>
+      <div>
+        <h4 class="font-bold text-white">${escapeHTML(item.title)}</h4>
+        <p class="text-xs text-gray-400">${escapeHTML(item.schedule_text)}</p>
+      </div>
+    `;
+    list.appendChild(row);
+  });
+}
+
+async function loadActivities() {
+  const result = await fetchActivities();
+  state.activities = Array.isArray(result.data) ? result.data : [];
+  renderActivities();
+}
+
 async function loadPosts() {
   const result = await fetchPosts();
   state.posts = Array.isArray(result.data) ? result.data : [];
+  updateCategoryCounts();
+  try {
+    await updateForumStats();
+  } catch {
+    // 统计失败不影响帖子列表
+  }
   renderPosts();
 }
 
@@ -229,10 +423,6 @@ function bindCategoryFilter() {
       state.activeTag = tag;
       categoryItems.forEach((cat) => cat.classList.remove('bg-royal-gold/10', 'border-l-4', 'border-royal-gold'));
       item.classList.add('bg-royal-gold/10', 'border-l-4', 'border-royal-gold');
-      const trendingSection = document.getElementById('trending');
-      if (trendingSection) {
-        window.scrollTo({ top: trendingSection.offsetTop - 80, behavior: 'smooth' });
-      }
       renderPosts();
     });
   });
@@ -365,15 +555,23 @@ function bindPostActions() {
   });
 }
 
-function bindSmoothScroll() {
+function bindDisableAnchorJump() {
+  const blockedAnchors = new Set([
+    '#trending',
+    '#categories',
+    '#events',
+    '#announcements',
+    '#resources',
+    '#mentor-qna',
+  ]);
+
   document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
-    anchor.addEventListener('click', function onClick(event) {
+    const href = anchor.getAttribute('href') || '';
+    if (!blockedAnchors.has(href)) {
+      return;
+    }
+    anchor.addEventListener('click', (event) => {
       event.preventDefault();
-      const targetId = this.getAttribute('href').slice(1);
-      const target = document.getElementById(targetId);
-      if (target) {
-        window.scrollTo({ top: target.offsetTop - 80, behavior: 'smooth' });
-      }
     });
   });
 }
@@ -445,7 +643,7 @@ function bindCreatePost(modalApi) {
     }
 
     const title = document.getElementById('post-title')?.value?.trim() || '';
-    const category = document.getElementById('post-category')?.value?.trim() || 'general';
+    const category = document.getElementById('post-category')?.value?.trim() || 'other';
     const content = document.getElementById('post-content')?.value?.trim() || '';
 
     if (!title || !content) {
@@ -467,6 +665,74 @@ function bindCreatePost(modalApi) {
       showToast('发帖成功', 'success');
     } catch (error) {
       showToast(error.message || '发帖失败', 'error');
+    }
+  });
+}
+
+function bindAnnouncementForm() {
+  const form = document.getElementById('announcement-form');
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!isAdminUser()) {
+      showToast('仅管理员可发布公告', 'error');
+      return;
+    }
+
+    const title = document.getElementById('announcement-title')?.value?.trim() || '';
+    const content = document.getElementById('announcement-content')?.value?.trim() || '';
+    const type = document.getElementById('announcement-type')?.value?.trim() || '通知';
+    const dateText = document.getElementById('announcement-date-text')?.value?.trim() || '';
+
+    if (!title || !content) {
+      showToast('请填写公告标题和内容', 'error');
+      return;
+    }
+
+    try {
+      await createAnnouncement({
+        title,
+        content,
+        type,
+        date_text: dateText,
+      });
+      form.reset();
+      showToast('公告已发布', 'success');
+      await loadAnnouncements();
+    } catch (error) {
+      showToast(error.message || '发布公告失败', 'error');
+    }
+  });
+}
+
+function bindActivityForm() {
+  const form = document.getElementById('activity-form');
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!isAdminUser()) {
+      showToast('仅管理员可发布活动', 'error');
+      return;
+    }
+
+    const title = document.getElementById('activity-title')?.value?.trim() || '';
+    const scheduleText = document.getElementById('activity-schedule')?.value?.trim() || '';
+    const icon = document.getElementById('activity-icon')?.value?.trim() || 'fa-calendar-alt';
+
+    if (!title || !scheduleText) {
+      showToast('请填写活动标题和时间说明', 'error');
+      return;
+    }
+
+    try {
+      await createActivity({
+        title,
+        schedule_text: scheduleText,
+        icon,
+      });
+      form.reset();
+      showToast('活动已发布', 'success');
+      await loadActivities();
+    } catch (error) {
+      showToast(error.message || '发布活动失败', 'error');
     }
   });
 }
@@ -567,16 +833,30 @@ function bindAuth(modalApi) {
 async function init() {
   const modalApi = initAuthModal();
 
-  bindSmoothScroll();
+  bindDisableAnchorJump();
   bindSearch();
   bindCategoryFilter();
   bindPostActions();
   bindAvatarUpload();
   bindAuth(modalApi);
   bindCreatePost(modalApi);
+  bindAnnouncementForm();
+  bindActivityForm();
 
   initStarfield();
   await ensureSession();
+  try {
+    await loadAnnouncements();
+  } catch {
+    state.announcements = [];
+    renderAnnouncements();
+  }
+  try {
+    await loadActivities();
+  } catch {
+    state.activities = [];
+    renderActivities();
+  }
   await loadPosts();
 }
 

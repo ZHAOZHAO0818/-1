@@ -2,7 +2,6 @@
 import { fetchPosts, deletePost } from '../api/posts.js';
 import { clearToken } from '../api/client.js';
 import { showToast } from '../modules/toast.js';
-import { initThemeToggle } from '../modules/theme-toggle.js';
 
 const state = {
   currentUser: null,
@@ -208,7 +207,6 @@ async function syncSession() {
 }
 
 async function init() {
-  initThemeToggle();
   bindActions();
   await syncSession();
   await loadUserPosts();

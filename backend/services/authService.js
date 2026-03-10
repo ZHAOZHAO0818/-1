@@ -39,6 +39,7 @@ function buildAuthPayload(user) {
     {
       username: user.username,
       email: user.email,
+      role: user.role || 'user',
     },
     env.JWT_SECRET,
     {
@@ -56,6 +57,7 @@ function buildAuthPayload(user) {
       id: user._id.toString(),
       username: user.username,
       email: user.email,
+      role: user.role || 'user',
     },
   };
 }
@@ -83,6 +85,7 @@ async function register({ username, password, email }) {
     username: normalizedUsername,
     password_hash: passwordHash,
     email: normalizedEmail,
+    role: 'user',
   });
   await user.save();
 
@@ -121,7 +124,7 @@ async function login({ username, password }) {
 
 async function getCurrentUser(userId) {
   // 只返回安全字段，避免把 password_hash 暴露给前端
-  const user = await User.findById(userId).select('_id username email created_at');
+  const user = await User.findById(userId).select('_id username email role created_at');
   if (!user) {
     const err = new Error('User not found');
     err.statusCode = 404;
@@ -132,8 +135,41 @@ async function getCurrentUser(userId) {
     id: user._id.toString(),
     username: user.username,
     email: user.email,
+    role: user.role || 'user',
     created_at: user.created_at,
   };
 }
 
-module.exports = { register, login, getCurrentUser };
+async function ensureAdminUser() {
+  const username = String(env.ADMIN_USERNAME || '').trim();
+  const password = String(env.ADMIN_PASSWORD || '');
+  const email = String(env.ADMIN_EMAIL || '').trim().toLowerCase();
+
+  if (!username || !password || !email) {
+    return;
+  }
+
+  const existing = await User.findOne({
+    $or: [{ username }, { email }],
+  });
+
+  if (!existing) {
+    const passwordHash = await bcrypt.hash(password, 10);
+    await User.create({
+      username,
+      password_hash: passwordHash,
+      email,
+      role: 'admin',
+    });
+    console.log(`[bootstrap] admin created: ${username}`);
+    return;
+  }
+
+  if (existing.role !== 'admin') {
+    existing.role = 'admin';
+    await existing.save();
+    console.log(`[bootstrap] admin upgraded: ${existing.username}`);
+  }
+}
+
+module.exports = { register, login, getCurrentUser, ensureAdminUser };

@@ -5,6 +5,8 @@ const { authenticate } = require('../middlewares/authenticate');
 
 const router = express.Router();
 
+// 论坛统计
+router.get('/stats', asyncHandler(postController.forumStats));
 // 帖子列表
 router.get('/', asyncHandler(postController.listPosts));
 // 创建帖子

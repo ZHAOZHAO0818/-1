@@ -1,4 +1,5 @@
 ﻿const Post = require('../models/Post');
+const User = require('../models/User');
 
 // 简单评论 id 生成器（当前项目够用）
 function generateId(prefix) {
@@ -147,6 +148,35 @@ async function increaseCounter(postId, field) {
   return serializePost(post);
 }
 
+async function getForumStats() {
+  const todayStart = new Date();
+  todayStart.setHours(0, 0, 0, 0);
+
+  const [registeredMembers, todayNewPosts, totalTopics, postAuthorsToday, commentAuthorsAgg] =
+    await Promise.all([
+      User.countDocuments(),
+      Post.countDocuments({ created_at: { $gte: todayStart } }),
+      Post.countDocuments(),
+      Post.distinct('author', { created_at: { $gte: todayStart } }),
+      Post.aggregate([
+        { $unwind: '$comments' },
+        { $match: { 'comments.created_at': { $gte: todayStart } } },
+        { $group: { _id: null, authors: { $addToSet: '$comments.author' } } },
+      ]),
+    ]);
+
+  const activeSet = new Set(postAuthorsToday || []);
+  const commentAuthors = commentAuthorsAgg?.[0]?.authors || [];
+  commentAuthors.forEach((name) => activeSet.add(name));
+
+  return {
+    registeredMembers,
+    todayNewPosts,
+    totalTopics,
+    activeToday: activeSet.size,
+  };
+}
+
 module.exports = {
   listPosts,
   createPost,
@@ -154,4 +184,5 @@ module.exports = {
   addComment,
   deletePost,
   increaseCounter,
+  getForumStats,
 };

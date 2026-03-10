@@ -49,6 +49,11 @@ async function sharePost(req, res) {
   res.json({ status: 'success', data });
 }
 
+async function forumStats(req, res) {
+  const data = await postService.getForumStats();
+  res.json({ status: 'success', data });
+}
+
 module.exports = {
   listPosts,
   createPost,
@@ -58,4 +63,5 @@ module.exports = {
   likePost,
   favoritePost,
   sharePost,
+  forumStats,
 };
