@@ -571,7 +571,7 @@
             <!-- 内容布局 -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
                 <!-- 左侧边栏 -->
-                <aside class="lg:col-span-3 space-y-6">
+                <aside class="lg:col-span-3 space-y-6 lg:sticky lg:top-24 self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto scrollbar-thin pr-1">
                     <!-- 论坛统计 -->
                     <div
                         class="bg-lightDark/70 backdrop-blur border border-royal-gold/30 rounded-xl p-6 shadow-lg card-hover"
@@ -893,19 +893,11 @@
                             </div>
                         </div>
 
-                        <!-- 加载更多 -->
-                        <div class="text-center py-4">
-                            <button
-                                class="px-6 py-2 bg-transparent border border-royal-gold text-royal-gold rounded-lg hover:bg-royal-gold/10 transition-all duration-300"
-                            >
-                                加载更多
-                            </button>
-                        </div>
                     </div>
                 </section>
 
                 <!-- 右侧边栏 -->
-                <aside class="lg:col-span-3 space-y-6">
+                <aside class="lg:col-span-3 space-y-6 lg:sticky lg:top-24 self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto scrollbar-thin pr-1">
                     <!-- 分类板块 -->
                     <div
                         id="categories"
@@ -1087,6 +1079,21 @@
                         </div>
                     </div>
                 </aside>
+            </div>
+            <div id="forum-pagination" class="flex items-center justify-center gap-2 py-10">
+                <button
+                    id="forum-page-prev"
+                    class="px-4 py-2 bg-transparent border border-royal-gold text-royal-gold rounded-lg hover:bg-royal-gold/10 transition-all duration-300"
+                >
+                    上一页
+                </button>
+                <div id="forum-page-numbers" class="flex items-center gap-2"></div>
+                <button
+                    id="forum-page-next"
+                    class="px-4 py-2 bg-transparent border border-royal-gold text-royal-gold rounded-lg hover:bg-royal-gold/10 transition-all duration-300"
+                >
+                    下一页
+                </button>
             </div>
         </main>
 

@@ -39,9 +39,14 @@ const LEGACY_CATEGORY_KEY_MAP = {
 };
 
 const state = {
+  allPosts: [],
   posts: [],
   announcements: [],
   activities: [],
+  currentPage: 1,
+  pageSize: 6,
+  totalPages: 1,
+  totalItems: 0,
   activeTag: '',
   searchKeyword: '',
   currentUser: null,
@@ -232,35 +237,50 @@ function renderPosts() {
     return;
   }
 
-  const keyword = state.searchKeyword.trim().toLowerCase();
-  const filtered = state.posts.filter((post) => {
-    const matchesTag = !state.activeTag || normalizeCategoryKey(post.category) === state.activeTag;
-    if (!matchesTag) {
-      return false;
-    }
-
-    if (!keyword) {
-      return true;
-    }
-
-    return [post.title, post.content, post.author, post.category, getCategoryLabel(post.category)]
-      .map((item) => String(item || '').toLowerCase())
-      .some((item) => item.includes(keyword));
-  });
-
   container.innerHTML = '';
-  if (filtered.length === 0) {
-    showEmptyMessage(container, keyword || state.activeTag ? '没有匹配的帖子' : '暂无帖子，去发布第一个话题吧');
+  if (state.posts.length === 0) {
+    showEmptyMessage(container, '暂无帖子，去发布第一个话题吧');
     return;
   }
 
   clearEmptyMessage(container);
-  filtered.forEach((post) => {
+  state.posts.forEach((post) => {
     container.appendChild(buildPostCard(post));
   });
 }
 
-function updateCategoryCounts() {
+function filterPostsClient(posts) {
+  const keyword = state.searchKeyword.trim().toLowerCase();
+  return posts.filter((post) => {
+    const matchesCategory =
+      !state.activeTag || normalizeCategoryKey(post.category) === state.activeTag;
+    if (!matchesCategory) {
+      return false;
+    }
+    if (!keyword) {
+      return true;
+    }
+    return [
+      post.title,
+      post.content,
+      post.author,
+      post.category,
+      getCategoryLabel(post.category),
+    ]
+      .map((item) => String(item || '').toLowerCase())
+      .some((item) => item.includes(keyword));
+  });
+}
+
+function updateCategoryCounts(overrideCounts = null) {
+  if (overrideCounts && typeof overrideCounts === 'object') {
+    document.querySelectorAll('.category-count[data-tag-count]').forEach((node) => {
+      const tag = node.getAttribute('data-tag-count');
+      node.textContent = formatNumber(overrideCounts[tag] || 0);
+    });
+    return;
+  }
+
   const counters = {
     'magic-theory': 0,
     spells: 0,
@@ -297,6 +317,81 @@ async function updateForumStats() {
       node.textContent = formatNumber(value);
     }
   });
+  updateCategoryCounts(stats.categoryCounts || null);
+}
+
+function renderPagination() {
+  const prevButton = document.getElementById('forum-page-prev');
+  const nextButton = document.getElementById('forum-page-next');
+  const numbers = document.getElementById('forum-page-numbers');
+  const wrapper = document.getElementById('forum-pagination');
+
+  if (!prevButton || !nextButton || !numbers || !wrapper) {
+    return;
+  }
+
+  const hasData = state.totalItems > 0;
+  wrapper.classList.toggle('hidden', !hasData);
+  numbers.innerHTML = '';
+
+  const buildPageItems = () => {
+    const total = state.totalPages;
+    const current = state.currentPage;
+    if (total <= 9) {
+      return Array.from({ length: total }, (_, idx) => idx + 1);
+    }
+    let start = Math.max(1, current - 4);
+    let end = Math.min(total, current + 4);
+    if (start === 1) {
+      end = 9;
+    }
+    if (end === total) {
+      start = total - 8;
+    }
+
+    const items = [];
+    if (start > 1) {
+      items.push(1);
+      if (start > 2) {
+        items.push('...');
+      }
+    }
+    for (let i = start; i <= end; i += 1) {
+      items.push(i);
+    }
+    if (end < total) {
+      if (end < total - 1) {
+        items.push('...');
+      }
+      items.push(total);
+    }
+    return items;
+  };
+
+  buildPageItems().forEach((item) => {
+    if (item === '...') {
+      const dot = document.createElement('span');
+      dot.className = 'px-2 text-gray-400';
+      dot.textContent = '...';
+      numbers.appendChild(dot);
+      return;
+    }
+
+    const btn = document.createElement('button');
+    const active = item === state.currentPage;
+    btn.type = 'button';
+    btn.dataset.page = String(item);
+    btn.className = active
+      ? 'min-w-[2.25rem] px-3 py-2 rounded-lg bg-royal-gold text-dark font-bold'
+      : 'min-w-[2.25rem] px-3 py-2 rounded-lg border border-royal-gold text-royal-gold hover:bg-royal-gold/10 transition-all duration-300';
+    btn.textContent = String(item);
+    numbers.appendChild(btn);
+  });
+
+  prevButton.disabled = state.currentPage <= 1;
+  nextButton.disabled = state.currentPage >= state.totalPages;
+  prevButton.classList.toggle('opacity-40', prevButton.disabled);
+  nextButton.classList.toggle('opacity-40', nextButton.disabled);
 }
 
 function getAnnouncementVisual(type) {
@@ -403,15 +498,47 @@ async function loadActivities() {
 }
 
 async function loadPosts() {
-  const result = await fetchPosts();
-  state.posts = Array.isArray(result.data) ? result.data : [];
-  updateCategoryCounts();
+  const params = {
+    page: state.currentPage,
+    pageSize: state.pageSize,
+  };
+  if (state.searchKeyword.trim()) {
+    params.q = state.searchKeyword.trim();
+  }
+  if (state.activeTag) {
+    params.category = state.activeTag;
+  }
+
+  const result = await fetchPosts(params);
+  const payload = result.data;
+  if (Array.isArray(payload)) {
+    state.allPosts = payload;
+    const filtered = filterPostsClient(state.allPosts);
+    state.totalItems = filtered.length;
+    state.totalPages = Math.max(Math.ceil(state.totalItems / state.pageSize), 1);
+    const start = (state.currentPage - 1) * state.pageSize;
+    const end = start + state.pageSize;
+    state.posts = filtered.slice(start, end);
+  } else {
+    state.allPosts = [];
+    state.posts = Array.isArray(payload?.items) ? payload.items : [];
+    state.totalItems = Number(payload?.pagination?.totalItems || 0);
+    state.totalPages = Math.max(Number(payload?.pagination?.totalPages || 1), 1);
+  }
+
+  if (state.currentPage > state.totalPages) {
+    state.currentPage = state.totalPages;
+    return loadPosts();
+  }
+
   try {
     await updateForumStats();
   } catch {
     // 统计失败不影响帖子列表
+    updateCategoryCounts();
   }
   renderPosts();
+  renderPagination();
 }
 
 function bindCategoryFilter() {
@@ -421,9 +548,10 @@ function bindCategoryFilter() {
       event.preventDefault();
       const tag = item.getAttribute('data-tag') || '';
       state.activeTag = tag;
+      state.currentPage = 1;
       categoryItems.forEach((cat) => cat.classList.remove('bg-royal-gold/10', 'border-l-4', 'border-royal-gold'));
       item.classList.add('bg-royal-gold/10', 'border-l-4', 'border-royal-gold');
-      renderPosts();
+      loadPosts().catch((error) => showToast(error.message || '加载失败', 'error'));
     });
   });
 }
@@ -434,7 +562,8 @@ function bindSearch() {
 
   const performSearch = () => {
     state.searchKeyword = searchInput?.value || '';
-    renderPosts();
+    state.currentPage = 1;
+    loadPosts().catch((error) => showToast(error.message || '搜索失败', 'error'));
   };
 
   searchButton?.addEventListener('click', performSearch);
@@ -447,8 +576,44 @@ function bindSearch() {
   searchInput?.addEventListener('input', () => {
     if (!searchInput.value.trim()) {
       state.searchKeyword = '';
-      renderPosts();
+      state.currentPage = 1;
+      loadPosts().catch((error) => showToast(error.message || '加载失败', 'error'));
     }
+  });
+}
+
+function bindPagination() {
+  const prevButton = document.getElementById('forum-page-prev');
+  const nextButton = document.getElementById('forum-page-next');
+  const numbers = document.getElementById('forum-page-numbers');
+
+  prevButton?.addEventListener('click', () => {
+    if (state.currentPage <= 1) {
+      return;
+    }
+    state.currentPage -= 1;
+    loadPosts().catch((error) => showToast(error.message || '翻页失败', 'error'));
+  });
+
+  nextButton?.addEventListener('click', () => {
+    if (state.currentPage >= state.totalPages) {
+      return;
+    }
+    state.currentPage += 1;
+    loadPosts().catch((error) => showToast(error.message || '翻页失败', 'error'));
+  });
+
+  numbers?.addEventListener('click', (event) => {
+    const btn = event.target.closest('button[data-page]');
+    if (!btn) {
+      return;
+    }
+    const page = Number(btn.dataset.page || 1);
+    if (!Number.isFinite(page) || page < 1 || page > state.totalPages || page === state.currentPage) {
+      return;
+    }
+    state.currentPage = page;
+    loadPosts().catch((error) => showToast(error.message || '翻页失败', 'error'));
   });
 }
 
@@ -828,6 +993,11 @@ function bindAuth(modalApi) {
   if (authHint === 'register') {
     modalApi.registerModal.show();
   }
+  if (authHint) {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('auth');
+    window.history.replaceState({}, '', url.toString());
+  }
 }
 
 async function init() {
@@ -836,6 +1006,7 @@ async function init() {
   bindDisableAnchorJump();
   bindSearch();
   bindCategoryFilter();
+  bindPagination();
   bindPostActions();
   bindAvatarUpload();
   bindAuth(modalApi);

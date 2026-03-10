@@ -33,7 +33,36 @@ function serializePost(post) {
   };
 }
 
-async function listPosts({ author, category, q } = {}) {
+function normalizeCategoryKey(category) {
+  const key = String(category || 'general').trim();
+  const direct = new Set([
+    'magic-theory',
+    'spells',
+    'potions',
+    'creatures',
+    'study-tips',
+    'other',
+  ]);
+  if (direct.has(key)) {
+    return key;
+  }
+  const legacyMap = {
+    吐槽区域: 'other',
+    学生互动: 'study-tips',
+    主要研究: 'magic-theory',
+    支线研究: 'creatures',
+    魔法理论研究: 'magic-theory',
+    咒语与魔法实践: 'spells',
+    魔药学交流: 'potions',
+    神奇动物研究: 'creatures',
+    学习心得分享: 'study-tips',
+    其他: 'other',
+    general: 'other',
+  };
+  return legacyMap[key] || 'other';
+}
+
+async function listPosts({ author, category, q, page, pageSize } = {}) {
   const query = {};
   if (author) {
     query.author = String(author).trim();
@@ -53,8 +82,30 @@ async function listPosts({ author, category, q } = {}) {
     }
   }
 
-  const posts = await Post.find(query).sort({ created_at: -1 });
-  return posts.map(serializePost);
+  const hasPagination = page !== undefined || pageSize !== undefined;
+  if (!hasPagination) {
+    const posts = await Post.find(query).sort({ created_at: -1 });
+    return posts.map(serializePost);
+  }
+
+  const safePage = Math.max(Number(page) || 1, 1);
+  const safePageSize = Math.min(Math.max(Number(pageSize) || 10, 1), 50);
+  const skip = (safePage - 1) * safePageSize;
+
+  const [posts, totalItems] = await Promise.all([
+    Post.find(query).sort({ created_at: -1 }).skip(skip).limit(safePageSize),
+    Post.countDocuments(query),
+  ]);
+
+  return {
+    items: posts.map(serializePost),
+    pagination: {
+      page: safePage,
+      pageSize: safePageSize,
+      totalItems,
+      totalPages: Math.max(Math.ceil(totalItems / safePageSize), 1),
+    },
+  };
 }
 
 async function createPost({ title, content, author, category }) {
@@ -152,7 +203,7 @@ async function getForumStats() {
   const todayStart = new Date();
   todayStart.setHours(0, 0, 0, 0);
 
-  const [registeredMembers, todayNewPosts, totalTopics, postAuthorsToday, commentAuthorsAgg] =
+  const [registeredMembers, todayNewPosts, totalTopics, postAuthorsToday, commentAuthorsAgg, categoryRows] =
     await Promise.all([
       User.countDocuments(),
       Post.countDocuments({ created_at: { $gte: todayStart } }),
@@ -163,17 +214,32 @@ async function getForumStats() {
         { $match: { 'comments.created_at': { $gte: todayStart } } },
         { $group: { _id: null, authors: { $addToSet: '$comments.author' } } },
       ]),
+      Post.aggregate([{ $group: { _id: '$category', count: { $sum: 1 } } }]),
     ]);
 
   const activeSet = new Set(postAuthorsToday || []);
   const commentAuthors = commentAuthorsAgg?.[0]?.authors || [];
   commentAuthors.forEach((name) => activeSet.add(name));
 
+  const categoryCounts = {
+    'magic-theory': 0,
+    spells: 0,
+    potions: 0,
+    creatures: 0,
+    'study-tips': 0,
+    other: 0,
+  };
+  categoryRows.forEach((row) => {
+    const key = normalizeCategoryKey(row?._id);
+    categoryCounts[key] = (categoryCounts[key] || 0) + (row?.count || 0);
+  });
+
   return {
     registeredMembers,
     todayNewPosts,
     totalTopics,
     activeToday: activeSet.size,
+    categoryCounts,
   };
 }
 
