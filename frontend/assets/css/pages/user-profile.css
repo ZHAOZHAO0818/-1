@@ -1,31 +1,56 @@
-/* Migrated from inline styles in frontend/pages/user_profile.html */
+/* User profile page theme aligned with forum page */
 
-@layer utilities {
-            .content-auto {
-                content-visibility: auto;
-            }
-            .scrollbar-thin::-webkit-scrollbar {
-                width: 4px;
-            }
-            .scrollbar-thin::-webkit-scrollbar-track {
-                background: transparent;
-            }
-            .scrollbar-thin::-webkit-scrollbar-thumb {
-                background: rgba(212, 175, 55, 0.5);
-                border-radius: 2px;
-            }
-            .scrollbar-thin::-webkit-scrollbar-thumb:hover {
-                background: rgba(212, 175, 55, 0.8);
-            }
-        }
+.content-auto {
+    content-visibility: auto;
+}
 
-        /* 全局样式 */
-        body.theme-royal {
-            background-color: #5D4037;
-            color: #FFF8E1;
-        }
+.scrollbar-thin {
+    scrollbar-width: thin;
+}
 
-        body.theme-magic {
-            background-color: #2D1B69;
-            color: #FFFFFF;
-        }
+.scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.1);
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+    background: rgba(212, 175, 55, 0.5);
+    border-radius: 3px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background: rgba(212, 175, 55, 0.8);
+}
+
+body.theme-royal {
+    color: #e6e2d3;
+    background:
+        radial-gradient(circle at center, rgba(15, 11, 29, 0.95) 0%, rgba(10, 6, 17, 1) 100%),
+        #0a0611;
+    background-attachment: fixed;
+}
+
+body.theme-magic {
+    background-color: #40404f;
+    color: #ffffff;
+}
+
+body.theme-magic .bg-dark {
+    background-color: #1a0b41;
+}
+
+body.theme-magic .bg-lightDark {
+    background-color: #3e2a78;
+}
+
+body.theme-magic .text-royal-gold {
+    color: #ffc107;
+}
+
+body.theme-magic .border-royal-gold,
+body.theme-magic .border-royal-gold\/30 {
+    border-color: rgba(255, 193, 7, 0.5);
+}

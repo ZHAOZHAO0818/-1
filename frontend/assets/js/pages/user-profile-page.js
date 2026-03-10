@@ -1,11 +1,46 @@
-﻿import { me } from '../api/auth.js';
-import { fetchPosts, deletePost } from '../api/posts.js';
+import { me } from '../api/auth.js';
+import { fetchPosts, fetchMyInteractionPosts, deletePost } from '../api/posts.js';
 import { clearToken } from '../api/client.js';
 import { showToast } from '../modules/toast.js';
 
+const TAB_CONFIG = {
+  'my-posts': {
+    title: '我发布的帖子',
+    iconClass: 'fas fa-file-alt',
+    emptyId: 'no-posts-message',
+    allowDelete: true,
+    stateKey: 'myPosts',
+  },
+  'liked-posts': {
+    title: '赞过的帖子',
+    iconClass: 'fas fa-heart',
+    emptyId: 'no-liked-posts-message',
+    allowDelete: false,
+    stateKey: 'likedPosts',
+  },
+  'favorite-posts': {
+    title: '收藏的帖子',
+    iconClass: 'fas fa-bookmark',
+    emptyId: 'no-favorite-posts-message',
+    allowDelete: false,
+    stateKey: 'favoritePosts',
+  },
+  'commented-posts': {
+    title: '评论过的帖子',
+    iconClass: 'fas fa-comments',
+    emptyId: 'no-commented-posts-message',
+    allowDelete: false,
+    stateKey: 'commentedPosts',
+  },
+};
+
 const state = {
   currentUser: null,
-  posts: [],
+  activeTab: 'my-posts',
+  myPosts: [],
+  likedPosts: [],
+  favoritePosts: [],
+  commentedPosts: [],
 };
 
 function escapeHTML(input) {
@@ -17,13 +52,24 @@ function escapeHTML(input) {
     .replace(/'/g, '&#39;');
 }
 
+function formatDate(value) {
+  if (!value) {
+    return '';
+  }
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return '';
+  }
+  return date.toLocaleString();
+}
+
 function updateUserInterface() {
   const isLoggedIn = Boolean(state.currentUser);
   const userArea = document.getElementById('user-area');
   const guestArea = document.getElementById('guest-area');
   const usernameDisplay = document.getElementById('username-display');
   const profileUsername = document.getElementById('profile-username');
-  const avatar = localStorage.getItem('avatar') || '../assets/icons/badge.png';
+  const avatar = state.currentUser?.avatar || localStorage.getItem('avatar') || '../assets/icons/badge.png';
 
   if (isLoggedIn) {
     userArea?.classList.remove('hidden');
@@ -34,137 +80,178 @@ function updateUserInterface() {
     if (profileUsername) {
       profileUsername.textContent = state.currentUser.username;
     }
-    const avatarNodes = [document.getElementById('user-avatar'), document.getElementById('profile-avatar')];
-    avatarNodes.forEach((node) => {
+    [document.getElementById('user-avatar'), document.getElementById('profile-avatar')].forEach((node) => {
       if (node) {
         node.src = avatar;
       }
     });
-  } else {
-    userArea?.classList.add('hidden');
-    guestArea?.classList.remove('hidden');
+    return;
   }
+
+  userArea?.classList.add('hidden');
+  guestArea?.classList.remove('hidden');
 }
 
 function updateStats() {
-  const postCount = state.posts.length;
-  const replyCount = state.posts.reduce((sum, post) => sum + (post.comments?.length || 0), 0);
-  const followingList = JSON.parse(localStorage.getItem('following_users') || '[]');
-
   const postNode = document.getElementById('post-count');
   const replyNode = document.getElementById('reply-count');
   const followingNode = document.getElementById('following-count');
 
   if (postNode) {
-    postNode.textContent = String(postCount);
+    postNode.textContent = String(state.myPosts.length);
   }
   if (replyNode) {
-    replyNode.textContent = String(replyCount);
+    replyNode.textContent = String(state.commentedPosts.length);
   }
   if (followingNode) {
-    followingNode.textContent = String(Array.isArray(followingList) ? followingList.length : 0);
+    followingNode.textContent = String(state.favoritePosts.length);
   }
 }
 
-function renderPosts() {
-  const postsContainer = document.getElementById('my-posts');
-  const noPostsMessage = document.getElementById('no-posts-message');
-  if (!postsContainer || !noPostsMessage) {
-    return;
+function createPostCard(post, allowDelete) {
+  const card = document.createElement('div');
+  card.className = 'user-post-card border-b border-gray-700 pb-4 last:border-b-0 last:pb-0';
+  card.dataset.id = post.id;
+
+  const actions = [
+    '<button class="text-xs text-royal-gold hover:underline" data-action="detail">查看详情</button>',
+  ];
+  if (allowDelete) {
+    actions.push('<button class="text-xs text-red-400 hover:text-red-300" data-action="delete">删除</button>');
   }
 
-  const oldCards = postsContainer.querySelectorAll('.user-post-card');
-  oldCards.forEach((node) => node.remove());
-
-  if (!state.posts.length) {
-    noPostsMessage.classList.remove('hidden');
-    updateStats();
-    return;
-  }
-
-  noPostsMessage.classList.add('hidden');
-
-  state.posts.forEach((post) => {
-    const card = document.createElement('div');
-    card.className = 'user-post-card border-b border-gray-700 pb-4 last:border-b-0 last:pb-0';
-    card.dataset.id = post.id;
-
-    const dateText = post.created_at ? new Date(post.created_at).toLocaleString() : '';
-    const commentsCount = post.comments?.length || 0;
-
-    card.innerHTML = `
-      <div class="flex justify-between items-start gap-4">
-        <div class="flex-1">
-          <div class="flex items-center space-x-2 mb-2">
-            <span class="text-xs px-2 py-1 bg-royal-gold/20 text-royal-gold rounded">${escapeHTML(post.category || 'general')}</span>
-            <span class="text-xs text-gray-400">${escapeHTML(dateText)}</span>
-          </div>
-          <h4 class="text-lg font-bold text-white mb-2">${escapeHTML(post.title)}</h4>
-          <p class="text-gray-400 text-sm line-clamp-2 mb-3">${escapeHTML(post.content)}</p>
-          <div class="flex space-x-3">
-            <button class="text-xs text-gray-400 hover:text-red-300" data-action="delete" data-id="${escapeHTML(post.id)}">
-              <i class="fas fa-trash-alt mr-1"></i>删除
-            </button>
-          </div>
+  card.innerHTML = `
+    <div class="flex justify-between items-start gap-4">
+      <div class="flex-1">
+        <div class="flex items-center space-x-2 mb-2">
+          <span class="text-xs px-2 py-1 bg-royal-gold/20 text-royal-gold rounded">${escapeHTML(post.category || 'other')}</span>
+          <span class="text-xs text-gray-400">${escapeHTML(formatDate(post.created_at))}</span>
         </div>
-        <div class="flex items-center space-x-4">
-          <div class="text-center">
-            <span class="block text-white font-bold">${post.likes || 0}</span>
-            <span class="text-xs text-gray-400">点赞</span>
-          </div>
-          <div class="text-center">
-            <span class="block text-white font-bold">${commentsCount}</span>
-            <span class="text-xs text-gray-400">回复</span>
-          </div>
+        <h4 class="text-lg font-bold text-white mb-2">${escapeHTML(post.title)}</h4>
+        <p class="text-gray-400 text-sm line-clamp-2 mb-3">${escapeHTML(post.content)}</p>
+        <div class="flex space-x-3">${actions.join('')}</div>
+      </div>
+      <div class="flex items-center space-x-4">
+        <div class="text-center">
+          <span class="block text-white font-bold">${post.likes || 0}</span>
+          <span class="text-xs text-gray-400">点赞</span>
+        </div>
+        <div class="text-center">
+          <span class="block text-white font-bold">${post.favorites || 0}</span>
+          <span class="text-xs text-gray-400">收藏</span>
+        </div>
+        <div class="text-center">
+          <span class="block text-white font-bold">${post.comments?.length || 0}</span>
+          <span class="text-xs text-gray-400">评论</span>
         </div>
       </div>
-    `;
+    </div>
+  `;
 
-    postsContainer.appendChild(card);
+  return card;
+}
+
+function renderActiveTab() {
+  const config = TAB_CONFIG[state.activeTab];
+  if (!config) {
+    return;
+  }
+
+  const title = document.getElementById('profile-list-title');
+  const container = document.getElementById('profile-list-container');
+  if (!title || !container) {
+    return;
+  }
+
+  title.innerHTML = `<i class="${config.iconClass} text-royal-gold mr-2"></i>${config.title}`;
+
+  container.querySelectorAll('.user-post-card').forEach((node) => node.remove());
+  Object.values(TAB_CONFIG).forEach((item) => {
+    document.getElementById(item.emptyId)?.classList.add('hidden');
   });
 
-  updateStats();
+  const posts = state[config.stateKey] || [];
+  if (!posts.length) {
+    document.getElementById(config.emptyId)?.classList.remove('hidden');
+    return;
+  }
+
+  posts.forEach((post) => {
+    container.appendChild(createPostCard(post, config.allowDelete));
+  });
+}
+
+function highlightActiveFilterButton() {
+  document.querySelectorAll('.profile-filter-btn').forEach((button) => {
+    const active = button.dataset.tab === state.activeTab;
+    button.classList.toggle('bg-royal-gold/20', active);
+    button.classList.toggle('border-royal-gold', active);
+  });
 }
 
 async function loadUserPosts() {
   if (!state.currentUser?.username) {
-    state.posts = [];
-    renderPosts();
+    state.myPosts = [];
+    state.likedPosts = [];
+    state.favoritePosts = [];
+    state.commentedPosts = [];
+    updateStats();
+    renderActiveTab();
     return;
   }
 
-  const result = await fetchPosts({ author: state.currentUser.username });
-  state.posts = Array.isArray(result.data) ? result.data : [];
-  renderPosts();
+  const [myResult, likedResult, favoritedResult, commentedResult] = await Promise.all([
+    fetchPosts({ author: state.currentUser.username }),
+    fetchMyInteractionPosts('liked'),
+    fetchMyInteractionPosts('favorited'),
+    fetchMyInteractionPosts('commented'),
+  ]);
+
+  state.myPosts = Array.isArray(myResult?.data) ? myResult.data : (myResult?.data?.items || []);
+  state.likedPosts = Array.isArray(likedResult?.data?.items) ? likedResult.data.items : [];
+  state.favoritePosts = Array.isArray(favoritedResult?.data?.items) ? favoritedResult.data.items : [];
+  state.commentedPosts = Array.isArray(commentedResult?.data?.items) ? commentedResult.data.items : [];
+
+  updateStats();
+  renderActiveTab();
 }
 
-function bindActions() {
-  document.getElementById('logout-btn')?.addEventListener('click', () => {
-    clearToken();
-    localStorage.setItem('isLoggedIn', 'false');
-    localStorage.removeItem('username');
-    state.currentUser = null;
-    state.posts = [];
-    updateUserInterface();
-    renderPosts();
-    showToast('已退出登录', 'success');
+function bindFilterButtons() {
+  document.getElementById('profile-filter-buttons')?.addEventListener('click', (event) => {
+    const button = event.target.closest('button.profile-filter-btn[data-tab]');
+    if (!button) {
+      return;
+    }
+    const tab = button.dataset.tab;
+    if (!TAB_CONFIG[tab] || tab === state.activeTab) {
+      return;
+    }
+    state.activeTab = tab;
+    highlightActiveFilterButton();
+    renderActiveTab();
   });
+}
 
-  document.getElementById('login-btn')?.addEventListener('click', () => {
-    window.location.href = 'forum.html?auth=login';
-  });
-  document.getElementById('register-btn')?.addEventListener('click', () => {
-    window.location.href = 'forum.html?auth=register';
-  });
-
-  document.getElementById('my-posts')?.addEventListener('click', async (event) => {
-    const btn = event.target.closest('button[data-action="delete"]');
-    if (!btn) {
+function bindListActions() {
+  document.getElementById('profile-list-container')?.addEventListener('click', async (event) => {
+    const button = event.target.closest('button[data-action]');
+    const card = event.target.closest('.user-post-card');
+    const postId = card?.dataset?.id;
+    if (!button || !postId) {
       return;
     }
 
-    const postId = btn.dataset.id;
-    if (!postId || !state.currentUser?.username) {
+    const action = button.dataset.action;
+    if (action === 'detail') {
+      window.location.href = `post_detail.html?id=${encodeURIComponent(postId)}`;
+      return;
+    }
+
+    if (action !== 'delete' || state.activeTab !== 'my-posts') {
+      return;
+    }
+
+    if (!state.currentUser?.username) {
       return;
     }
 
@@ -183,6 +270,30 @@ function bindActions() {
   });
 }
 
+function bindActions() {
+  document.getElementById('logout-btn')?.addEventListener('click', () => {
+    clearToken();
+    localStorage.setItem('isLoggedIn', 'false');
+    localStorage.removeItem('username');
+    state.currentUser = null;
+    state.myPosts = [];
+    state.likedPosts = [];
+    state.favoritePosts = [];
+    state.commentedPosts = [];
+    updateUserInterface();
+    updateStats();
+    renderActiveTab();
+    window.location.href = 'forum.html';
+  });
+
+  document.getElementById('login-btn')?.addEventListener('click', () => {
+    window.location.href = 'forum.html?auth=login';
+  });
+  document.getElementById('register-btn')?.addEventListener('click', () => {
+    window.location.href = 'forum.html?auth=register';
+  });
+}
+
 async function syncSession() {
   const token = localStorage.getItem('auth_token');
   if (!token) {
@@ -196,6 +307,7 @@ async function syncSession() {
     state.currentUser = result.user;
     localStorage.setItem('isLoggedIn', 'true');
     localStorage.setItem('username', result.user.username);
+    localStorage.setItem('avatar', result.user.avatar || localStorage.getItem('avatar') || '');
   } catch {
     clearToken();
     localStorage.setItem('isLoggedIn', 'false');
@@ -208,6 +320,9 @@ async function syncSession() {
 
 async function init() {
   bindActions();
+  bindFilterButtons();
+  bindListActions();
+  highlightActiveFilterButton();
   await syncSession();
   await loadUserPosts();
 }

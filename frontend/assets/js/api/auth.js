@@ -26,4 +26,15 @@ async function me() {
   return request('/me', { method: 'GET' });
 }
 
-export { register, login, me };
+async function updateMe(payload) {
+  const result = await request('/me', {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+  if (result?.token) {
+    setToken(result.token);
+  }
+  return result;
+}
+
+export { register, login, me, updateMe };

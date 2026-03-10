@@ -1,0 +1,7 @@
+body.theme-royal {
+    color: #e6e2d3;
+    background:
+        radial-gradient(circle at center, rgba(15, 11, 29, 0.95) 0%, rgba(10, 6, 17, 1) 100%),
+        #0a0611;
+    background-attachment: fixed;
+}

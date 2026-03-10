@@ -11,6 +11,10 @@ router.get('/stats', asyncHandler(postController.forumStats));
 router.get('/', asyncHandler(postController.listPosts));
 // 创建帖子
 router.post('/', authenticate, asyncHandler(postController.createPost));
+// 当前用户交互帖子（点赞/收藏/评论）
+router.get('/mine/:type', authenticate, asyncHandler(postController.myInteractionPosts));
+// 当前用户对指定帖子状态（点赞/收藏）
+router.get('/status', authenticate, asyncHandler(postController.postInteractionStatus));
 // 帖子详情
 router.get('/:postId', asyncHandler(postController.getPost));
 // 新增评论

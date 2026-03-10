@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>账号设置 - 魔法学院论坛</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "royal-gold": "#D4AF37",
+                        dark: "#0F172A",
+                        lightDark: "#1E293B"
+                    }
+                }
+            }
+        };
+    </script>
+    <link rel="stylesheet" href="../assets/css/base.css" />
+    <link rel="stylesheet" href="../assets/css/theme.css" />
+    <link rel="stylesheet" href="../assets/css/components.css" />
+    <link rel="stylesheet" href="../assets/css/pages/settings.css" />
+</head>
+<body class="font-sans min-h-screen flex flex-col theme-royal">
+    <header class="sticky top-0 z-50 bg-dark/80 backdrop-blur border-b border-royal-gold/30 shadow-lg">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <img src="../assets/icons/badge.png" alt="魔法学院徽章" class="h-10 w-10 object-contain" />
+                <h1 class="text-2xl text-royal-gold">账号设置</h1>
+            </div>
+            <nav class="hidden md:flex items-center space-x-8">
+                <a href="forum.html" class="text-white hover:text-royal-gold transition-colors duration-300">
+                    <i class="fas fa-comments mr-2"></i>论坛
+                </a>
+                <a href="user_profile.html" class="text-white hover:text-royal-gold transition-colors duration-300">
+                    <i class="fas fa-user mr-2"></i>个人中心
+                </a>
+            </nav>
+            <div id="user-area" class="flex items-center space-x-4 hidden">
+                <img id="user-avatar" src="../assets/icons/badge.png" alt="用户头像" class="h-10 w-10 rounded-full border-2 border-royal-gold object-cover" />
+                <div class="flex flex-col items-end">
+                    <p id="username-display" class="font-bold text-white">用户名</p>
+                    <button id="logout-btn" class="text-xs text-gray-400 hover:text-white">退出登录</button>
+                </div>
+            </div>
+            <div id="guest-area" class="flex items-center space-x-3">
+                <a href="forum.html?auth=login" class="px-4 py-2 bg-transparent border border-royal-gold text-royal-gold rounded-lg hover:bg-royal-gold/10">登录</a>
+                <a href="forum.html?auth=register" class="px-4 py-2 bg-royal-gold text-dark font-bold rounded-lg hover:bg-royal-gold/90">注册</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 container mx-auto px-4 py-8">
+        <div class="max-w-3xl mx-auto space-y-8">
+            <section class="bg-dark rounded-xl border border-royal-gold/30 p-6 shadow-lg">
+                <h2 class="text-xl font-bold text-white mb-4">头像设置</h2>
+                <div class="flex items-center gap-6">
+                    <img id="avatar-preview" src="../assets/icons/badge.png" alt="头像预览" class="h-24 w-24 rounded-full border-4 border-royal-gold object-cover" />
+                    <div class="space-y-3">
+                        <button id="avatar-pick-btn" type="button" class="px-4 py-2 bg-royal-gold text-dark font-bold rounded-lg hover:bg-royal-gold/90">
+                            <i class="fas fa-image mr-2"></i>选择新头像
+                        </button>
+                        <input id="avatar-input" type="file" accept="image/*" class="hidden" />
+                        <p class="text-xs text-gray-400">建议上传正方形头像，系统将自动压缩。</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="bg-dark rounded-xl border border-royal-gold/30 p-6 shadow-lg">
+                <h2 class="text-xl font-bold text-white mb-4">用户名设置</h2>
+                <form id="username-form" class="space-y-3">
+                    <label class="block text-sm text-gray-300" for="username-input">新用户名</label>
+                    <input id="username-input" type="text" maxlength="32" class="w-full px-4 py-2 bg-lightDark border border-royal-gold/30 rounded-lg text-white" />
+                    <p class="text-sm text-amber-300">
+                        注意：修改用户名后，后续登录必须使用新用户名。
+                    </p>
+                    <div class="pt-2">
+                        <button type="submit" class="px-5 py-2 bg-royal-gold text-dark font-bold rounded-lg hover:bg-royal-gold/90">保存用户名</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="bg-dark rounded-xl border border-royal-gold/30 p-6 shadow-lg">
+                <h2 class="text-xl font-bold text-white mb-4">密码设置</h2>
+                <form id="password-form" class="space-y-3">
+                    <div>
+                        <label class="block text-sm text-gray-300 mb-1" for="current-password">当前密码</label>
+                        <input id="current-password" type="password" class="w-full px-4 py-2 bg-lightDark border border-royal-gold/30 rounded-lg text-white" />
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-300 mb-1" for="new-password">新密码</label>
+                        <input id="new-password" type="password" class="w-full px-4 py-2 bg-lightDark border border-royal-gold/30 rounded-lg text-white" />
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-300 mb-1" for="confirm-password">确认新密码</label>
+                        <input id="confirm-password" type="password" class="w-full px-4 py-2 bg-lightDark border border-royal-gold/30 rounded-lg text-white" />
+                    </div>
+                    <div class="pt-2">
+                        <button type="submit" class="px-5 py-2 bg-royal-gold text-dark font-bold rounded-lg hover:bg-royal-gold/90">修改密码</button>
+                    </div>
+                </form>
+            </section>
+        </div>
+    </main>
+
+    <script type="module" src="../assets/js/pages/settings-page.js"></script>
+</body>
+</html>

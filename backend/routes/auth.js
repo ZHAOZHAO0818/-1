@@ -11,5 +11,7 @@ router.post('/register', asyncHandler(authController.register));
 router.post('/login', asyncHandler(authController.login));
 // 当前用户信息：需要 Bearer Token
 router.get('/me', authenticate, asyncHandler(authController.me));
+// 更新当前用户信息（头像/用户名/密码）
+router.patch('/me', authenticate, asyncHandler(authController.updateMe));
 
 module.exports = router;

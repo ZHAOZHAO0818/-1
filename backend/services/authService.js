@@ -58,6 +58,7 @@ function buildAuthPayload(user) {
       username: user.username,
       email: user.email,
       role: user.role || 'user',
+      avatar: user.avatar || '',
     },
   };
 }
@@ -86,6 +87,7 @@ async function register({ username, password, email }) {
     password_hash: passwordHash,
     email: normalizedEmail,
     role: 'user',
+    avatar: '',
   });
   await user.save();
 
@@ -124,7 +126,7 @@ async function login({ username, password }) {
 
 async function getCurrentUser(userId) {
   // 只返回安全字段，避免把 password_hash 暴露给前端
-  const user = await User.findById(userId).select('_id username email role created_at');
+  const user = await User.findById(userId).select('_id username email role avatar created_at');
   if (!user) {
     const err = new Error('User not found');
     err.statusCode = 404;
@@ -136,7 +138,92 @@ async function getCurrentUser(userId) {
     username: user.username,
     email: user.email,
     role: user.role || 'user',
+    avatar: user.avatar || '',
     created_at: user.created_at,
+  };
+}
+
+async function updateCurrentUser(userId, payload = {}) {
+  const user = await User.findById(userId);
+  if (!user) {
+    const err = new Error('User not found');
+    err.statusCode = 404;
+    throw err;
+  }
+
+  const updates = {};
+
+  if (payload.username !== undefined) {
+    const username = String(payload.username || '').trim();
+    if (!username) {
+      const err = new Error('Username cannot be empty');
+      err.statusCode = 400;
+      throw err;
+    }
+    if (username.length < 2 || username.length > 32) {
+      const err = new Error('Username length must be between 2 and 32');
+      err.statusCode = 400;
+      throw err;
+    }
+    if (username !== user.username) {
+      const exists = await User.findOne({ username, _id: { $ne: user._id } });
+      if (exists) {
+        const err = new Error('Username already exists');
+        err.statusCode = 400;
+        throw err;
+      }
+      updates.username = username;
+    }
+  }
+
+  if (payload.avatar !== undefined) {
+    const avatar = String(payload.avatar || '').trim();
+    if (avatar.length > 2 * 1024 * 1024) {
+      const err = new Error('Avatar payload too large');
+      err.statusCode = 400;
+      throw err;
+    }
+    updates.avatar = avatar;
+  }
+
+  const wantsPasswordChange = payload.current_password !== undefined || payload.new_password !== undefined;
+  if (wantsPasswordChange) {
+    const currentPassword = String(payload.current_password || '');
+    const newPassword = String(payload.new_password || '');
+    if (!currentPassword || !newPassword) {
+      const err = new Error('Both current_password and new_password are required');
+      err.statusCode = 400;
+      throw err;
+    }
+    if (newPassword.length < 6) {
+      const err = new Error('Password must be at least 6 characters');
+      err.statusCode = 400;
+      throw err;
+    }
+    const ok = await bcrypt.compare(currentPassword, user.password_hash);
+    if (!ok) {
+      const err = new Error('Current password is incorrect');
+      err.statusCode = 400;
+      throw err;
+    }
+    updates.password_hash = await bcrypt.hash(newPassword, 10);
+  }
+
+  if (!Object.keys(updates).length) {
+    return {
+      status: 'success',
+      message: 'No changes',
+      ...buildAuthPayload(user),
+    };
+  }
+
+  Object.assign(user, updates);
+  await user.save();
+
+  return {
+    status: 'success',
+    message: 'Profile updated',
+    ...buildAuthPayload(user),
   };
 }
 
@@ -172,4 +259,10 @@ async function ensureAdminUser() {
   }
 }
 
-module.exports = { register, login, getCurrentUser, ensureAdminUser };
+module.exports = {
+  register,
+  login,
+  getCurrentUser,
+  updateCurrentUser,
+  ensureAdminUser,
+};

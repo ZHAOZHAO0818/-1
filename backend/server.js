@@ -7,6 +7,7 @@ const { connectDB } = require('./config/db');
 // 路由模块
 const authRoutes = require('./routes/auth');
 const postsRoutes = require('./routes/posts');
+const notificationsRoutes = require('./routes/notifications');
 const announcementsRoutes = require('./routes/announcements');
 const activitiesRoutes = require('./routes/activities');
 const { ensureAdminUser } = require('./services/authService');
@@ -28,7 +29,7 @@ const FRONTEND_DIR = path.resolve(__dirname, '..', 'frontend');
 app.use(requireHttps);
 app.use(securityHeaders);
 app.use(corsMiddleware);
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '12mb' }));
 app.use(express.urlencoded({ extended: false }));
 
 // 托管前端静态文件（index.html/pages/icons/assets 等）
@@ -42,6 +43,7 @@ app.use('/api/login', authLimiter);
 // API 路由挂载
 app.use('/api', authRoutes);
 app.use('/api/posts', postsRoutes);
+app.use('/api/notifications', notificationsRoutes);
 app.use('/api/announcements', announcementsRoutes);
 app.use('/api/activities', activitiesRoutes);
 
@@ -63,6 +65,8 @@ app.get('/:page.html', (req, res, next) => {
     'forum',
     'user_profile',
     'forum_redirect',
+    'post_detail',
+    'settings',
   ]);
   const { page } = req.params;
   if (!allowedPages.has(page)) {

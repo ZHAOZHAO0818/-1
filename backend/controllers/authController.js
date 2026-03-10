@@ -17,4 +17,9 @@ async function me(req, res) {
   res.json({ status: 'success', user });
 }
 
-module.exports = { register, login, me };
+async function updateMe(req, res) {
+  const result = await authService.updateCurrentUser(req.user.id, req.body || {});
+  res.json(result);
+}
+
+module.exports = { register, login, me, updateMe };

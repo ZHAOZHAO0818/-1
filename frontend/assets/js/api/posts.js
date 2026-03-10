@@ -58,6 +58,18 @@ async function sharePost(postId) {
   return request(`/posts/${postId}/share`, { method: 'POST' });
 }
 
+async function fetchMyInteractionPosts(type, params = {}) {
+  return request(`/posts/mine/${encodeURIComponent(type)}${toQueryString(params)}`, { method: 'GET' });
+}
+
+async function fetchPostStatuses(postIds = []) {
+  const ids = Array.isArray(postIds) ? postIds.filter(Boolean) : [];
+  if (!ids.length) {
+    return { status: 'success', data: {} };
+  }
+  return request(`/posts/status${toQueryString({ ids: ids.join(',') })}`, { method: 'GET' });
+}
+
 export {
   fetchPosts,
   fetchForumStats,
@@ -68,4 +80,6 @@ export {
   likePost,
   favoritePost,
   sharePost,
+  fetchMyInteractionPosts,
+  fetchPostStatuses,
 };

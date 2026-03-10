@@ -16,6 +16,12 @@ const commentSchema = new mongoose.Schema({
     required: true,
     trim: true,
   },
+  images: [
+    {
+      type: String,
+      trim: true,
+    },
+  ],
   created_at: {
     type: Date,
     default: Date.now,
@@ -35,10 +41,21 @@ const postSchema = new mongoose.Schema({
     required: true,
     trim: true,
   },
+  images: [
+    {
+      type: String,
+      trim: true,
+    },
+  ],
   author: {
     type: String,
     required: true,
     trim: true,
+  },
+  author_avatar: {
+    type: String,
+    trim: true,
+    default: '',
   },
   category: {
     type: String,
@@ -53,10 +70,22 @@ const postSchema = new mongoose.Schema({
     type: Number,
     default: 0,
   },
+  liked_by: [
+    {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+    },
+  ],
   favorites: {
     type: Number,
     default: 0,
   },
+  favorited_by: [
+    {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+    },
+  ],
   shares: {
     type: Number,
     default: 0,

@@ -43,6 +43,9 @@
                 <a href="forum.html" class="text-white hover:text-royal-gold transition-colors duration-300">
                     <i class="fas fa-comments mr-2"></i>论坛
                 </a>
+                <a href="settings.html" class="text-white hover:text-royal-gold transition-colors duration-300">
+                    <i class="fas fa-cog mr-2"></i>设置
+                </a>
             </nav>
 
             <div id="user-area" class="flex items-center space-x-4 hidden">
@@ -79,29 +82,58 @@
                                 <span id="post-count" class="text-white">0</span>
                             </div>
                             <div class="flex justify-between mb-2">
-                                <span class="text-gray-400">收到回复</span>
+                                <span class="text-gray-400">评论帖子</span>
                                 <span id="reply-count" class="text-white">0</span>
                             </div>
                             <div class="flex justify-between">
-                                <span class="text-gray-400">关注数</span>
+                                <span class="text-gray-400">收藏帖子</span>
                                 <span id="following-count" class="text-white">0</span>
                             </div>
                         </div>
+                    </div>
+                </div>
+
+                <div class="bg-dark rounded-xl border border-royal-gold/30 p-4 shadow-lg mt-6">
+                    <div id="profile-filter-buttons" class="space-y-3">
+                        <button type="button" class="profile-filter-btn w-full text-left px-4 py-3 rounded-lg border border-royal-gold/30 text-white hover:bg-royal-gold/10 transition-all duration-300" data-tab="my-posts">
+                            <i class="fas fa-file-alt text-royal-gold mr-2"></i>我发布的帖子
+                        </button>
+                        <button type="button" class="profile-filter-btn w-full text-left px-4 py-3 rounded-lg border border-royal-gold/30 text-white hover:bg-royal-gold/10 transition-all duration-300" data-tab="liked-posts">
+                            <i class="fas fa-heart text-royal-gold mr-2"></i>赞过的帖子
+                        </button>
+                        <button type="button" class="profile-filter-btn w-full text-left px-4 py-3 rounded-lg border border-royal-gold/30 text-white hover:bg-royal-gold/10 transition-all duration-300" data-tab="favorite-posts">
+                            <i class="fas fa-bookmark text-royal-gold mr-2"></i>收藏的帖子
+                        </button>
+                        <button type="button" class="profile-filter-btn w-full text-left px-4 py-3 rounded-lg border border-royal-gold/30 text-white hover:bg-royal-gold/10 transition-all duration-300" data-tab="commented-posts">
+                            <i class="fas fa-comments text-royal-gold mr-2"></i>评论过的帖子
+                        </button>
                     </div>
                 </div>
             </div>
 
             <div class="lg:col-span-3">
                 <div class="bg-dark rounded-xl border border-royal-gold/30 p-6 shadow-lg mb-8">
-                    <h3 class="text-xl font-bold text-white mb-6 flex items-center">
-                        <i class="fas fa-file-alt text-royal-gold mr-2"></i>我的发布
+                    <h3 id="profile-list-title" class="text-xl font-bold text-white mb-6 flex items-center">
+                        <i class="fas fa-file-alt text-royal-gold mr-2"></i>我发布的帖子
                     </h3>
 
-                    <div id="my-posts" class="space-y-6">
-                        <div class="text-center text-gray-400 py-10" id="no-posts-message">
+                    <div id="profile-list-container" class="space-y-6">
+                        <div class="text-center text-gray-400 py-10 hidden" id="no-posts-message">
                             <i class="fas fa-edit text-4xl mb-4"></i>
                             <p>你还没有发布任何帖子</p>
                             <a href="forum.html" class="inline-block mt-4 text-royal-gold hover:underline">去论坛发帖</a>
+                        </div>
+                        <div class="text-center text-gray-400 py-10 hidden" id="no-liked-posts-message">
+                            <i class="far fa-heart text-4xl mb-4"></i>
+                            <p>你还没有点赞过帖子</p>
+                        </div>
+                        <div class="text-center text-gray-400 py-10 hidden" id="no-favorite-posts-message">
+                            <i class="far fa-bookmark text-4xl mb-4"></i>
+                            <p>你还没有收藏过帖子</p>
+                        </div>
+                        <div class="text-center text-gray-400 py-10 hidden" id="no-commented-posts-message">
+                            <i class="far fa-comment-dots text-4xl mb-4"></i>
+                            <p>你还没有评论过帖子</p>
                         </div>
                     </div>
                 </div>
