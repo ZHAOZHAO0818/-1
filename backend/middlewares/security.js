@@ -67,7 +67,28 @@ function requireHttps(req, res, next) {
 
 module.exports = {
   corsMiddleware,
-  securityHeaders: helmet(),
+  securityHeaders: helmet({
+    contentSecurityPolicy: {
+      useDefaults: true,
+      directives: {
+        // 页面当前依赖 Tailwind CDN + 内联 tailwind.config / onclick 事件
+        'script-src': [
+          "'self'",
+          "'unsafe-inline'",
+          'https://cdn.tailwindcss.com',
+        ],
+        // Font Awesome 外链样式
+        'style-src': [
+          "'self'",
+          "'unsafe-inline'",
+          'https://cdn.jsdelivr.net',
+          'https://cdnjs.cloudflare.com',
+        ],
+        // 维持图片仅本地与 data URL，避免放开任意外链
+        'img-src': ["'self'", 'data:'],
+      },
+    },
+  }),
   apiLimiter,
   authLimiter,
   requireHttps,

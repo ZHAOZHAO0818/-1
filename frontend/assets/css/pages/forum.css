@@ -1,149 +1,150 @@
-/* Migrated from inline styles in frontend/pages/forum.html */
+/* Forum page styles rebuilt from pre-split inline styles (cbe8ca0) */
 
-@layer utilities {
-                .content-auto {
-                    content-visibility: auto;
-                }
-                .backdrop-blur {
-                    backdrop-filter: blur(8px);
-                }
-                .text-shadow {
-                    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
-                }
-                .card-hover {
-                    transition: all 0.3s ease;
-                }
-                .card-hover:hover {
-                    transform: translateY(-5px);
-                }
-                .scrollbar-thin {
-                    scrollbar-width: thin;
-                }
-                .scrollbar-thin::-webkit-scrollbar {
-                    width: 6px;
-                }
-                .scrollbar-thin::-webkit-scrollbar-track {
-                    background: rgba(0, 0, 0, 0.1);
-                }
-                .scrollbar-thin::-webkit-scrollbar-thumb {
-                    background: rgba(212, 175, 55, 0.5);
-                    border-radius: 3px;
-                }
-                .scrollbar-thin::-webkit-scrollbar-thumb:hover {
-                    background: rgba(212, 175, 55, 0.8);
-                }
-            }
+.content-auto {
+    content-visibility: auto;
+}
 
-            /* 全局样式 */
-            body.theme-royal {
-                background-color: #6b5a48;
-                color: #e6e2d3;
-            }
+.backdrop-blur {
+    backdrop-filter: blur(8px);
+}
 
-            body.theme-magic {
-                background-color: #40404f;
-                color: #ffffff;
-            }
+.text-shadow {
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
 
-            /* 魔塔主题样式扩展 */
-            body.theme-magic .bg-dark {
-                background-color: #1a0b41;
-            }
+.card-hover {
+    transition: all 0.3s ease;
+}
 
-            body.theme-magic .bg-lightDark {
-                background-color: #3e2a78;
-            }
+.card-hover:hover {
+    transform: translateY(-5px);
+}
 
-            body.theme-magic .text-royal-gold {
-                color: #ffc107;
-            }
+.scrollbar-thin {
+    scrollbar-width: thin;
+}
 
-            body.theme-magic .border-royal-gold,
-            body.theme-magic .border-royal-gold\/30 {
-                border-color: rgba(255, 193, 7, 0.5);
-            }
+.scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+}
 
-            body.theme-magic .bg-royal-gold {
-                background-color: #ffc107;
-                color: #1a0b41;
-            }
+.scrollbar-thin::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.1);
+}
 
-            body.theme-magic .hover\:bg-royal-gold\/90:hover {
-                background-color: rgba(255, 193, 7, 0.9);
-            }
+.scrollbar-thin::-webkit-scrollbar-thumb {
+    background: rgba(212, 175, 55, 0.5);
+    border-radius: 3px;
+}
 
-            body.theme-magic .hover\:text-royal-gold:hover {
-                color: #ffc107;
-            }
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background: rgba(212, 175, 55, 0.8);
+}
 
-            /* 确保魔塔主题下所有文本的可读性 */
-            body.theme-magic p,
-            body.theme-magic span,
-            body.theme-magic a,
-            body.theme-magic h1,
-            body.theme-magic h2,
-            body.theme-magic h3,
-            body.theme-magic h4,
-            body.theme-magic h5,
-            body.theme-magic h6 {
-                color: #ffffff;
-            }
+body.theme-royal {
+    background-color: #6b5a48;
+    color: #e6e2d3;
+}
 
-            body.theme-magic input,
-            body.theme-magic textarea,
-            body.theme-magic select {
-                color: #111827 !important;
-                -webkit-text-fill-color: #111827 !important;
-                caret-color: #111827 !important;
-                background-color: #ffffff !important;
-            }
+body.theme-magic {
+    background-color: #40404f;
+    color: #ffffff;
+}
 
-            #login-form input::placeholder,
-            #register-form input::placeholder,
-            #create-post-form input::placeholder,
-            #create-post-form textarea::placeholder {
-                color: #6b7280 !important;
-            }
+body.theme-magic .bg-dark {
+    background-color: #1a0b41;
+}
 
-            /* 统一输入字体样式：仅固定文字与占位符颜色 */
-            .forum-fixed-input {
-                color: #111827 !important;
-                -webkit-text-fill-color: #111827 !important;
-                caret-color: #111827 !important;
-            }
+body.theme-magic .bg-lightDark {
+    background-color: #3e2a78;
+}
 
-            .forum-fixed-input::placeholder {
-                color: #6b7280 !important;
-            }
+body.theme-magic .text-royal-gold {
+    color: #ffc107;
+}
 
-            /* 星空背景 */
-            #starfield {
-                position: fixed;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 100%;
-                z-index: -1;
-                pointer-events: none;
-                background: radial-gradient(
-                    circle at center,
-                    rgba(15, 11, 29, 0.95) 0%,
-                    rgba(10, 6, 17, 1) 100%
-                );
-            }
+body.theme-magic .border-royal-gold,
+body.theme-magic .border-royal-gold\/30 {
+    border-color: rgba(255, 193, 7, 0.5);
+}
+
+body.theme-magic .bg-royal-gold {
+    background-color: #ffc107;
+    color: #1a0b41;
+}
+
+body.theme-magic .hover\:bg-royal-gold\/90:hover {
+    background-color: rgba(255, 193, 7, 0.9);
+}
+
+body.theme-magic .hover\:text-royal-gold:hover {
+    color: #ffc107;
+}
+
+body.theme-magic p,
+body.theme-magic span,
+body.theme-magic a,
+body.theme-magic h1,
+body.theme-magic h2,
+body.theme-magic h3,
+body.theme-magic h4,
+body.theme-magic h5,
+body.theme-magic h6 {
+    color: #ffffff;
+}
+
+body.theme-magic input,
+body.theme-magic textarea,
+body.theme-magic select {
+    color: #111827 !important;
+    -webkit-text-fill-color: #111827 !important;
+    caret-color: #111827 !important;
+    background-color: #ffffff !important;
+}
+
+#login-form input::placeholder,
+#register-form input::placeholder,
+#create-post-form input::placeholder,
+#create-post-form textarea::placeholder {
+    color: #6b7280 !important;
+}
+
+.forum-fixed-input {
+    color: #111827 !important;
+    -webkit-text-fill-color: #111827 !important;
+    caret-color: #111827 !important;
+}
+
+.forum-fixed-input::placeholder {
+    color: #6b7280 !important;
+}
+
+#starfield {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(
+        circle at center,
+        rgba(15, 11, 29, 0.95) 0%,
+        rgba(10, 6, 17, 1) 100%
+    );
+}
 
 .poster-container {
-                                    display: flex;
-                                    flex-direction: column;
-                                    gap: 12px;
-                                }
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
 
-                                .poster-card {
-                                    transition: all 0.3s ease;
-                                }
+.poster-card {
+    transition: all 0.3s ease;
+}
 
-                                .poster-card:hover {
-                                    transform: translateY(-5px);
-                                    box-shadow: 0 10px 30px
-                                        rgba(255, 215, 0, 0.2);
-                                }
+.poster-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(255, 215, 0, 0.2);
+}
