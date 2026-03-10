@@ -1,88 +1,88 @@
 ﻿/* Migrated from inline scripts in frontend/pages/teachers.html */
 
-// 鏁欏笀鏁版嵁 - 鍗犱綅鏂囨
+// 教师数据 - 占位文案
             const teacherData = {
                 teacher1: {
-                    name: "鏁欏笀鍚嶇О1",
-                    title: "瀛﹂櫌涓撲笟璇剧▼璁插笀",
-                    category: "涓撲笟鏁欏",
-                    bio: "鏈暀甯堟嫢鏈夊骞存暀瀛︾粡楠岋紝涓撴敞浜庝笓涓氱煡璇嗙殑浼犳巿鍜屽鐢熻兘鍔涚殑鍩瑰吇銆傛暀瀛﹂鏍间弗璋ㄨ€屼笉澶辨椿鍔涳紝娉ㄩ噸鐞嗚涓庡疄璺电浉缁撳悎锛岃嚧鍔涗簬涓哄鐢熸彁渚涢珮璐ㄩ噺鐨勬暀鑲蹭綋楠屻€?,
+                    name: "教师名称1",
+                    title: "学院专业课程讲师",
+                    category: "专业教学",
+                    bio: "本教师拥有多年教学经验，专注于专业知识的传授和学生能力的培养。教学风格严谨而不失活力，注重理论与实践相结合，致力于为学生提供高质量的教育体验。",
                     achievements: [
-                        "鍦ㄤ笓涓氶鍩熷彂琛ㄥ绡囩爺绌惰鏂?,
-                        "鑾峰緱瀛﹂櫌浼樼鏁欏笀绉板彿",
-                        "鎸囧瀛︾敓鍦ㄤ笓涓氱珵璧涗腑鍙栧緱浼樺紓鎴愮哗",
-                        "鍙備笌缂栧啓澶氭湰涓撲笟鏁欐潗",
+                        "在专业领域发表多篇研究论文",
+                        "获得学院优秀教师称号",
+                        "指导学生在专业竞赛中取得优异成绩",
+                        "参与编写多本专业教材",
                     ],
                     avatar: "../assets/images/npc_card.jpg",
                 },
                 teacher2: {
-                    name: "鏁欏笀鍚嶇О2",
-                    title: "瀛﹂櫌涓撲笟璇剧▼璁插笀",
-                    category: "涓撲笟鏁欏",
-                    bio: "鏈暀甯堜笓娉ㄤ簬涓撲笟鎶€鑳界殑鍩瑰吇锛屾嫢鏈変赴瀵岀殑瀹炶返缁忛獙銆傛暀瀛﹂鏍兼敞閲嶄簰鍔紝鍠勪簬婵€鍙戝鐢熺殑瀛︿範鍏磋叮鍜屽垱鏂版€濈淮锛屽府鍔╁鐢熷湪涓撲笟棰嗗煙寤虹珛鍧氬疄鐨勫熀纭€銆?,
+                    name: "教师名称2",
+                    title: "学院专业课程讲师",
+                    category: "专业教学",
+                    bio: "本教师专注于专业技能的培养，拥有丰富的实践经验。教学风格注重互动，善于激发学生的学习兴趣和创新思维，帮助学生在专业领域建立坚实的基础。",
                     achievements: [
-                        "涓绘寔澶氶」涓撲笟鐮旂┒椤圭洰",
-                        "寮€鍙戝垱鏂版暀瀛︽柟娉曡幏寰楄鍙?,
-                        "寤虹珛涓撲笟瀹炶返鏁欏浣撶郴",
-                        "鍩瑰吇浜嗕紬澶氫紭绉€姣曚笟鐢?,
+                        "主持多项专业研究项目",
+                        "开发创新教学方法获得认可",
+                        "建立专业实践教学体系",
+                        "培养了众多优秀毕业生",
                     ],
                     avatar: "../assets/images/npc_card.jpg",
                 },
                 teacher3: {
-                    name: "鏁欏笀鍚嶇О3",
-                    title: "瀛﹂櫌涓撲笟璇剧▼璁插笀",
-                    category: "涓撲笟鏁欏",
-                    bio: "鏈暀甯堣嚧鍔涗簬涓撲笟鐞嗚鐮旂┒涓庢暀瀛︽敼闈╋紝鏁欏鍐呭娣卞叆娴呭嚭锛屾敞閲嶅煿鍏诲鐢熺殑鎵瑰垽鎬ф€濈淮鍜岃В鍐抽棶棰樼殑鑳藉姏銆傚湪鏁欏杩囩▼涓敞閲嶄釜鎬у寲鎸囧锛屽府鍔╂瘡浣嶅鐢熷彂鎸ユ渶澶ф綔鑳姐€?,
+                    name: "教师名称3",
+                    title: "学院专业课程讲师",
+                    category: "专业教学",
+                    bio: "本教师致力于专业理论研究与教学改革，教学内容深入浅出，注重培养学生的批判性思维和解决问题的能力。在教学过程中注重个性化指导，帮助每位学生发挥最大潜能。",
                     achievements: [
-                        "鑾峰緱鏁欏鎴愭灉濂栧椤?,
-                        "寮€鍙戜笓涓氬湪绾垮涔犺祫婧?,
-                        "寤虹珛鏍′紒鍚堜綔瀹炶返鍩哄湴",
-                        "鎷呬换涓撲笟璇勫濮斿憳浼氭垚鍛?,
+                        "获得教学成果奖多项",
+                        "开发专业在线学习资源",
+                        "建立校企合作实践基地",
+                        "担任专业评审委员会成员",
                     ],
                     avatar: "../assets/images/npc_card.jpg",
                 },
                 teacher4: {
-                    name: "鏁欏笀鍚嶇О4",
-                    title: "瀛﹂櫌涓撲笟璇剧▼璁插笀",
-                    category: "涓撲笟鏁欏",
-                    bio: "鏈暀甯堟嫢鏈夋繁鍘氱殑涓撲笟鑳屾櫙鍜屼赴瀵岀殑琛屼笟缁忛獙锛屽皢瀹為檯搴旂敤涓庣悊璁烘暀瀛︾揣瀵嗙粨鍚堛€傛暀瀛﹂鏍煎姟瀹炴湁鏁堬紝娉ㄩ噸鍩瑰吇瀛︾敓鐨勫疄璺佃兘鍔涘拰鑱屼笟绱犲吇锛屼负瀛︾敓鐨勬湭鏉ュ彂灞曞瀹氬潥瀹炲熀纭€銆?,
+                    name: "教师名称4",
+                    title: "学院专业课程讲师",
+                    category: "专业教学",
+                    bio: "本教师拥有深厚的专业背景和丰富的行业经验，将实际应用与理论教学紧密结合。教学风格务实有效，注重培养学生的实践能力和职业素养，为学生的未来发展奠定坚实基础。",
                     achievements: [
-                        "鍦ㄨ涓氬唴鎷ユ湁骞挎硾褰卞搷鍔?,
-                        "鎸囧瀛︾敓鍒涙柊鍒涗笟椤圭洰",
-                        "鍙備笌鍒跺畾涓撲笟浜烘墠鍩瑰吇鏂规",
-                        "鎺ㄥ姩涓撲笟鍥介檯鍖栧悎浣?,
+                        "在行业内拥有广泛影响力",
+                        "指导学生创新创业项目",
+                        "参与制定专业人才培养方案",
+                        "推动专业国际化合作",
                     ],
                     avatar: "../assets/images/npc_card.jpg",
                 },
                 teacher5: {
-                    name: "鏁欏笀鍚嶇О5",
-                    title: "瀛﹂櫌涓撲笟璇剧▼璁插笀",
-                    category: "涓撲笟鏁欏",
-                    bio: "鏈暀甯堜笓娉ㄤ簬涓撲笟鍓嶆部鐭ヨ瘑鐨勪紶鎺堬紝鏁欏鍐呭涓庢椂淇辫繘銆傚杽浜庤繍鐢ㄧ幇浠ｅ寲鏁欏鎵嬫锛岃惀閫犵敓鍔ㄦ椿娉肩殑璇惧爞姘涘洿锛屾縺鍙戝鐢熺殑瀛︿範鐑儏鍜屾帰绱㈢簿绁炪€?,
+                    name: "教师名称5",
+                    title: "学院专业课程讲师",
+                    category: "专业教学",
+                    bio: "本教师专注于专业前沿知识的传授，教学内容与时俱进。善于运用现代化教学手段，营造生动活泼的课堂氛围，激发学生的学习热情和探索精神。",
                     achievements: [
-                        "鍙備笌涓撲笟棰嗗煙閲嶈绉戠爺椤圭洰",
-                        "寮€鍙戝垱鏂板疄楠屾暀瀛︿綋绯?,
-                        "鑾峰緱鏍＄骇鏁欏鎶€鑳藉ぇ璧涘椤?,
-                        "寤虹珛涓撲笟瀛︿範绀惧尯",
+                        "参与专业领域重要科研项目",
+                        "开发创新实验教学体系",
+                        "获得校级教学技能大赛奖项",
+                        "建立专业学习社区",
                     ],
                     avatar: "../assets/images/npc_card.jpg",
                 },
                 teacher6: {
-                    name: "鏁欏笀鍚嶇О6",
-                    title: "瀛﹂櫌涓撲笟璇剧▼璁插笀",
-                    category: "涓撲笟鏁欏",
-                    bio: "鏈暀甯堣嚧鍔涗簬瀛︾敓缁煎悎绱犺川鐨勫煿鍏伙紝鍦ㄤ笓涓氭暀瀛︾殑鍚屾椂娉ㄩ噸浜烘枃鍏虫€€鍜屽績鐞嗗仴搴峰紩瀵笺€傛暀瀛﹂鏍兼俯鍜屼翰鍒囷紝鍠勪簬涓庡鐢熷缓绔嬭壇濂界殑娌熼€氬叧绯伙紝甯姪瀛︾敓鍏ㄩ潰鍙戝睍銆?,
+                    name: "教师名称6",
+                    title: "学院专业课程讲师",
+                    category: "专业教学",
+                    bio: "本教师致力于学生综合素质的培养，在专业教学的同时注重人文关怀和心理健康引导。教学风格温和亲切，善于与学生建立良好的沟通关系，帮助学生全面发展。",
                     achievements: [
-                        "鑾峰緱浼樼鏁欒偛宸ヤ綔鑰呯О鍙?,
-                        "寮€灞曞鐢熸垚闀挎寚瀵煎伐浣?,
-                        "鎺ㄥ姩璇剧▼鎬濇斂寤鸿",
-                        "寤虹珛瀛︾敓鏀寔鏈嶅姟浣撶郴",
+                        "获得优秀教育工作者称号",
+                        "开展学生成长指导工作",
+                        "推动课程思政建设",
+                        "建立学生支持服务体系",
                     ],
                     avatar: "../assets/images/npc_card.jpg",
                 },
             };
 
-            // 涓婚鍒囨崲鍔熻兘
+            // 主题切换功能
             function setupThemeToggle() {
                 const themeToggle = document.getElementById("theme-toggle");
                 const mobileThemeToggle = document.getElementById(
@@ -97,26 +97,32 @@
                 const academyTitle = document.getElementById("academy-title");
                 const pageTitle = document.title;
 
-                // 瀛﹂櫌鎻忚堪鏂囨湰
+                // 学院描述文本
                 const academyDescriptions = {
-                    royal: `鏃犺浠庣幆澧冿紝璁炬柦杩樻槸鏁欏璐ㄩ噺閮介灞堜竴鎸囩殑浠ュ彫鍞ゅ/榄斿拻瀛?璇█瀛︿负鍚嶈獕绉戠洰鐨勯《灏栧闄€備负浜嗙粰瀛︾敓鎻愪緵浼樼鐨勫涔犵幆澧冿紝涓绘牎鍖哄潗钀戒簬锛堝矝灞垮悕绉帮級锛屼緷闈犳暟閲忓簽澶х殑浼犻€侀樀娌熼€氬悇鏂癸紝鍦ㄧ悊璁鸿绋嬩箣浣欎篃浼氬畾鏈熶负瀛︾敓鎻愪緵妯℃嫙鐜/鍦颁笅杩峰/淇濆瘑閬楄抗绛変赴瀵岀殑瀹炶返璇剧▼銆? 瀵逛簬瀛︾敓璐ㄩ噺鐨勮姹傛瀬楂橈紝鍦ㄥ澧?澶╄祴/鍝佽涓婇兘鏈変弗鏍肩殑瀹℃牳鍒跺害锛屾暣浣撴皼鍥村彲浠ョО寰椾笂寰缉鐨勮吹鏃忕ぞ浼氾紝鍦ㄨ繖閲岀殑涓€涓句竴鍔ㄧ敋鑷冲彲浠ョ壍鍔ㄥ浗瀹舵斂鍧涖€? 濡傝嫢鍓嶆潵锛岃鎮ㄥ啀搴﹀瑙嗚嚜宸变互淇濊瘉鑷繁鏄惁杈惧埌鎷涚敓鏍囧噯銆? 褰撶劧锛屽鏋滄偍纭疄瓒冲浼樼锛屾牸娲涢噷瀹変篃骞堕潪娌℃湁鐗规畩娓犻亾鐨勫厛渚嬶紝璇︽儏璇蜂娇鐢ㄦ按鏅惰仈绯绘嫑鐢熷姙锛屽畾濂芥椂闂村啀闈㈣銆俙,
-                    magic: `瀛︿範鏄瓟濉旂殑鏍瑰熀锛屽嵈涔熸槸杩欓噷浼楀浼樼偣涓渶娓哄皬鐨勪竴鐐癸紝涓嶈嚦浜庡涔狅紝榄斿鍧愯惤浜庤竟澧冨洓澶勶紝鍏朵腑鐨勯珮绾ч瓟娉曞笀鎵垮寘濮旀墭锛岄攢鍞瓟鑽骇鍝侊紝骞朵笖涓烘墍鏈夋兂瑕佹眰瀛︾殑浜烘彁渚涘涔犵幆澧冪瓑浜嬪姟锛屾槸涓哄浗瀹惰祫閲戞祦鍔ㄥ拰闀夸箙娌诲畨鎻愪緵淇濋殰鐨勫鍏冧竴浣撶殑鍦版柟銆? 鏁欏笀鐨勫鏍峰寲鐗硅壊鍖栦互鍙婂钩浠峰寲鏄繖閲屽尯鍒簬鍏朵粬瀛﹂櫌鏈€鏄捐憲鐨勫湴鏂广€傚璐瑰彧鏄薄寰佹€х殑鎰忎箟锛岄瓟濉旂殑鏀跺叆鏉ユ簮鍙︽湁浠栧銆? 鍙鏈夊ぉ璧嬶紝浣犱笉鏄涓嶄細锛屽彧鏄繖涓暀瀛︽柟寮忎笉瀵硅€屽凡銆傞瓟濉旂殑鏁欏笀杩欐牱淇¤禆骞惰返琛岀潃鍥犳潗鏂芥暀鐨勬柟閽堛€? 濡傛灉鎮ㄦ槸鍥犱负钀芥鏍兼礇閲屽畨鎵嶄笉寰椾笉鏉ヨ繖閲岀殑锛屾垜浠殑鑰冩牳骞朵笉姣旈偅閲岃交鏉撅紝濡傛灉鎮ㄦ槸鐪熷績鏉ユ眰瀛︾殑锛屾垜浠殑鑰冩牳骞朵笉姣旂敓娲昏壈闅俱€俙,
+                    royal: `无论从环境，设施还是教学质量都首屈一指的以召唤学/魔咒学/语言学为名誉科目的顶尖学院。为了给学生提供优秀的学习环境，主校区坐落于（岛屿名称），依靠数量庞大的传送阵沟通各方，在理论课程之余也会定期为学生提供模拟环境/地下迷宫/保密遗迹等丰富的实践课程。
+ 对于学生质量的要求极高，在家境/天赋/品行上都有严格的审核制度，整体氛围可以称得上微缩的贵族社会，在这里的一举一动甚至可以牵动国家政坛。
+ 如若前来，请您再度审视自己以保证自己是否达到招生标准。
+ 当然，如果您确实足够优秀，格洛里安也并非没有特殊渠道的先例，详情请使用水晶联系招生办，定好时间再面议。`,
+                    magic: `学习是魔塔的根基，却也是这里众多优点中最渺小的一点，不至于学习，魔塔坐落于边境四处，其中的高级魔法师承包委托，销售魔药产品，并且为所有想要求学的人提供学习环境等事务，是为国家资金流动和长久治安提供保障的多元一体的地方。
+ 教师的多样化特色化以及平价化是这里区别于其他学院最显著的地方。学费只是象征性的意义，魔塔的收入来源另有他处。
+ 只要有天赋，你不是学不会，只是这个教学方式不对而已。魔塔的教师这样信赖并践行着因材施教的方针。
+ 如果您是因为落榜格洛里安才不得不来这里的，我们的考核并不比那里轻松，如果您是真心来求学的，我们的考核并不比生活艰难。`,
                 };
 
-                // 妫€鏌ocalStorage涓殑涓婚璁剧疆
+                // 检查localStorage中的主题设置
                 const savedTheme = localStorage.getItem("theme");
                 if (savedTheme === "magic") {
                     body.classList.remove("theme-royal");
                     body.classList.add("theme-magic");
-                    themeToggle.textContent = "鍒囨崲鑷崇殗鏃忎富棰?;
-                    mobileThemeToggle.textContent = "鍒囨崲鑷崇殗鏃忎富棰?;
+                    themeToggle.textContent = "切换至皇族主题";
+                    mobileThemeToggle.textContent = "切换至皇族主题";
                     if (logoImage) {
                         logoImage.src = "../assets/icons/badge.png";
-                        logoImage.alt = "榄斿寰界珷";
+                        logoImage.alt = "魔塔徽章";
                     }
                     if (academyImage) {
                         academyImage.src = "../assets/icons/badge.png";
-                        academyImage.alt = "榄斿";
+                        academyImage.alt = "魔塔";
                     }
                     if (academyDescriptionContainer) {
                         academyDescriptionContainer.innerHTML =
@@ -129,23 +135,23 @@
                                 .join("");
                     }
                     if (academyTitle) {
-                        academyTitle.textContent = "榄斿鐨勮捣婧?;
+                        academyTitle.textContent = "魔塔的起源";
                     }
                     if (pageTitle) {
-                        document.title = "甯堣祫鍔涢噺 - 榄斿";
+                        document.title = "师资力量 - 魔塔";
                     }
                 } else {
                     body.classList.remove("theme-magic");
                     body.classList.add("theme-royal");
-                    themeToggle.textContent = "鍒囨崲鑷抽瓟濉斾富棰?;
-                    mobileThemeToggle.textContent = "鍒囨崲鑷抽瓟濉斾富棰?;
+                    themeToggle.textContent = "切换至魔塔主题";
+                    mobileThemeToggle.textContent = "切换至魔塔主题";
                     if (logoImage) {
                         logoImage.src = "../assets/icons/badge.png";
-                        logoImage.alt = "鐨囧瀛﹂櫌寰界珷";
+                        logoImage.alt = "皇家学院徽章";
                     }
                     if (academyImage) {
                         academyImage.src = "../assets/icons/badge.png";
-                        academyImage.alt = "鏍兼礇閲屽畨瀛﹂櫌";
+                        academyImage.alt = "格洛里安学院";
                     }
                     if (academyDescriptionContainer) {
                         academyDescriptionContainer.innerHTML =
@@ -158,27 +164,28 @@
                                 .join("");
                     }
                     if (academyTitle) {
-                        academyTitle.textContent = "鏍兼礇閲屽畨瀛﹂櫌鐨勮捣婧?;
+                        academyTitle.textContent = "格洛里安学院的起源";
                     }
                     if (pageTitle) {
-                        document.title = "甯堣祫鍔涢噺 - 鏍兼礇閲屽畨瀛﹂櫌";
+                        document.title = "师资力量 - 格洛里安学院";
                     }
                 }
 
-                // 娣诲姞涓婚鍒囨崲浜嬩欢鐩戝惉鍣?                function toggleTheme() {
+                // 添加主题切换事件监听器
+                function toggleTheme() {
                     if (body.classList.contains("theme-royal")) {
                         body.classList.remove("theme-royal");
                         body.classList.add("theme-magic");
-                        themeToggle.textContent = "鍒囨崲鑷崇殗鏃忎富棰?;
-                        mobileThemeToggle.textContent = "鍒囨崲鑷崇殗鏃忎富棰?;
+                        themeToggle.textContent = "切换至皇族主题";
+                        mobileThemeToggle.textContent = "切换至皇族主题";
                         localStorage.setItem("theme", "magic");
                         if (logoImage) {
                             logoImage.src = "../assets/icons/badge.png";
-                            logoImage.alt = "榄斿寰界珷";
+                            logoImage.alt = "魔塔徽章";
                         }
                         if (academyImage) {
                             academyImage.src = "../assets/icons/badge.png";
-                            academyImage.alt = "榄斿";
+                            academyImage.alt = "魔塔";
                         }
                         if (academyDescriptionContainer) {
                             academyDescriptionContainer.innerHTML =
@@ -191,24 +198,24 @@
                                     .join("");
                         }
                         if (academyTitle) {
-                            academyTitle.textContent = "榄斿鐨勮捣婧?;
+                            academyTitle.textContent = "魔塔的起源";
                         }
                         if (pageTitle) {
-                            document.title = "甯堣祫鍔涢噺 - 榄斿";
+                            document.title = "师资力量 - 魔塔";
                         }
                     } else {
                         body.classList.remove("theme-magic");
                         body.classList.add("theme-royal");
-                        themeToggle.textContent = "鍒囨崲鑷抽瓟濉斾富棰?;
-                        mobileThemeToggle.textContent = "鍒囨崲鑷抽瓟濉斾富棰?;
+                        themeToggle.textContent = "切换至魔塔主题";
+                        mobileThemeToggle.textContent = "切换至魔塔主题";
                         localStorage.setItem("theme", "royal");
                         if (logoImage) {
                             logoImage.src = "../assets/icons/badge.png";
-                            logoImage.alt = "鐨囧瀛﹂櫌寰界珷";
+                            logoImage.alt = "皇家学院徽章";
                         }
                         if (academyImage) {
                             academyImage.src = "../assets/icons/badge.png";
-                            academyImage.alt = "鏍兼礇閲屽畨瀛﹂櫌";
+                            academyImage.alt = "格洛里安学院";
                         }
                         if (academyDescriptionContainer) {
                             academyDescriptionContainer.innerHTML =
@@ -221,10 +228,10 @@
                                     .join("");
                         }
                         if (academyTitle) {
-                            academyTitle.textContent = "鏍兼礇閲屽畨瀛﹂櫌鐨勮捣婧?;
+                            academyTitle.textContent = "格洛里安学院的起源";
                         }
                         if (pageTitle) {
-                            document.title = "甯堣祫鍔涢噺 - 鏍兼礇閲屽畨瀛﹂櫌";
+                            document.title = "师资力量 - 格洛里安学院";
                         }
                     }
                 }
@@ -233,7 +240,8 @@
                 mobileThemeToggle.addEventListener("click", toggleTheme);
             }
 
-            // 绉诲姩绔彍鍗曞姛鑳?            function setupMobileMenu() {
+            // 移动端菜单功能
+            function setupMobileMenu() {
                 const mobileMenuBtn =
                     document.getElementById("mobile-menu-btn");
                 const mobileMenu = document.getElementById("mobile-menu");
@@ -243,13 +251,15 @@
                 });
             }
 
-            // 閫夐」鍗″垏鎹㈠姛鑳?            function setupTabs() {
+            // 选项卡切换功能
+            function setupTabs() {
                 const tabBtns = document.querySelectorAll(".tab-btn");
                 const tabContents = document.querySelectorAll(".tab-content");
 
                 tabBtns.forEach((btn) => {
                     btn.addEventListener("click", () => {
-                        // 绉婚櫎鎵€鏈夋寜閽殑active鐘舵€?                        tabBtns.forEach((b) => {
+                        // 移除所有按钮的active状态
+                        tabBtns.forEach((b) => {
                             b.classList.remove(
                                 "active",
                                 "bg-accent",
@@ -261,17 +271,19 @@
                             );
                         });
 
-                        // 涓哄綋鍓嶆寜閽坊鍔燼ctive鐘舵€?                        btn.classList.add("active", "bg-accent", "text-main");
+                        // 为当前按钮添加active状态
+                        btn.classList.add("active", "bg-accent", "text-main");
                         btn.classList.remove(
                             "text-accent",
                             "hover:bg-accent/10",
                         );
 
-                        // 闅愯棌鎵€鏈夊唴瀹?                        tabContents.forEach((content) => {
+                        // 隐藏所有内容
+                        tabContents.forEach((content) => {
                             content.classList.add("hidden");
                         });
 
-                        // 鏄剧ず瀵瑰簲鍐呭
+                        // 显示对应内容
                         const tabId = btn.getAttribute("data-tab") + "-content";
                         document
                             .getElementById(tabId)
@@ -280,7 +292,8 @@
                 });
             }
 
-            // 鏁欏笀绛涢€夊姛鑳?            function setupTeacherFilter() {
+            // 教师筛选功能
+            function setupTeacherFilter() {
                 const filterBtns = document.querySelectorAll(
                     ".teacher-filter-btn",
                 );
@@ -288,15 +301,18 @@
 
                 filterBtns.forEach((btn) => {
                     btn.addEventListener("click", () => {
-                        // 绉婚櫎鎵€鏈夋寜閽殑active鐘舵€?                        filterBtns.forEach((b) => {
+                        // 移除所有按钮的active状态
+                        filterBtns.forEach((b) => {
                             b.classList.remove("active", "bg-accent/20");
                         });
 
-                        // 涓哄綋鍓嶆寜閽坊鍔燼ctive鐘舵€?                        btn.classList.add("active", "bg-accent/20");
+                        // 为当前按钮添加active状态
+                        btn.classList.add("active", "bg-accent/20");
 
                         const filter = btn.getAttribute("data-filter");
 
-                        // 绛涢€夋暀甯堝崱鐗?                        teacherCards.forEach((card) => {
+                        // 筛选教师卡片
+                        teacherCards.forEach((card) => {
                             if (
                                 filter === "all" ||
                                 card.getAttribute("data-category") === filter
@@ -310,7 +326,7 @@
                 });
             }
 
-            // 鏄剧ず鏁欏笀璇︽儏
+            // 显示教师详情
             function showTeacherProfile(teacherId) {
                 const modal = document.getElementById("teacher-profile-modal");
                 const content = document.getElementById(
@@ -343,11 +359,11 @@
                             <h3 class="text-3xl font-bold text-accent mb-2">${teacher.name}</h3>
                             <p class="text-xl text-main mb-6">${teacher.title}</p>
                             <div class="mb-6">
-                                <h4 class="text-xl font-bold text-accent mb-3">涓汉绠€浠?/h4>
+                                <h4 class="text-xl font-bold text-accent mb-3">个人简介</h4>
                                 <p class="text-main leading-relaxed">${teacher.bio}</p>
                             </div>
                             <div>
-                                <h4 class="text-xl font-bold text-accent mb-3">涓昏鎴愬氨</h4>
+                                <h4 class="text-xl font-bold text-accent mb-3">主要成就</h4>
                                 <ul class="text-main">
                                     ${achievementsHtml}
                                 </ul>
@@ -361,17 +377,18 @@
                 }
             }
 
-            // 鍏抽棴鏁欏笀璇︽儏
+            // 关闭教师详情
             function closeTeacherProfile() {
                 const modal = document.getElementById("teacher-profile-modal");
                 modal.classList.add("hidden");
                 document.body.style.overflow = "";
             }
 
-            // 椤甸潰鍔犺浇瀹屾垚鍚庡垵濮嬪寲
+            // 页面加载完成后初始化
             document.addEventListener("DOMContentLoaded", () => {
                 setupThemeToggle();
                 setupMobileMenu();
                 setupTabs();
                 setupTeacherFilter();
             });
+
