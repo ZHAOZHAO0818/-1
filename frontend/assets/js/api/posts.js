@@ -2,8 +2,19 @@
 
 import { request } from './client.js';
 
-async function fetchPosts() {
-  return request('/posts', { method: 'GET' });
+function toQueryString(params = {}) {
+  const searchParams = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && String(value).trim() !== '') {
+      searchParams.set(key, String(value));
+    }
+  });
+  const query = searchParams.toString();
+  return query ? `?${query}` : '';
+}
+
+async function fetchPosts(params = {}) {
+  return request(`/posts${toQueryString(params)}`, { method: 'GET' });
 }
 
 async function createPost(payload) {
@@ -24,4 +35,32 @@ async function addComment(postId, payload) {
   });
 }
 
-export { fetchPosts, createPost, fetchPost, addComment };
+async function deletePost(postId, payload) {
+  return request(`/posts/${postId}`, {
+    method: 'DELETE',
+    body: JSON.stringify(payload || {}),
+  });
+}
+
+async function likePost(postId) {
+  return request(`/posts/${postId}/like`, { method: 'POST' });
+}
+
+async function favoritePost(postId) {
+  return request(`/posts/${postId}/favorite`, { method: 'POST' });
+}
+
+async function sharePost(postId) {
+  return request(`/posts/${postId}/share`, { method: 'POST' });
+}
+
+export {
+  fetchPosts,
+  createPost,
+  fetchPost,
+  addComment,
+  deletePost,
+  likePost,
+  favoritePost,
+  sharePost,
+};

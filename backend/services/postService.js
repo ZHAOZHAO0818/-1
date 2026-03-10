@@ -26,12 +26,33 @@ function serializePost(post) {
     created_at: post.created_at.toISOString(),
     category: post.category,
     likes: post.likes,
+    favorites: post.favorites || 0,
+    shares: post.shares || 0,
     comments: post.comments.map(serializeComment),
   };
 }
 
-async function listPosts() {
-  const posts = await Post.find().sort({ created_at: -1 });
+async function listPosts({ author, category, q } = {}) {
+  const query = {};
+  if (author) {
+    query.author = String(author).trim();
+  }
+  if (category) {
+    query.category = String(category).trim();
+  }
+  if (q) {
+    const keyword = String(q).trim();
+    if (keyword) {
+      query.$or = [
+        { title: { $regex: keyword, $options: 'i' } },
+        { content: { $regex: keyword, $options: 'i' } },
+        { author: { $regex: keyword, $options: 'i' } },
+        { category: { $regex: keyword, $options: 'i' } },
+      ];
+    }
+  }
+
+  const posts = await Post.find(query).sort({ created_at: -1 });
   return posts.map(serializePost);
 }
 
@@ -92,4 +113,45 @@ async function addComment(postId, { author, content }) {
   await post.save();
 }
 
-module.exports = { listPosts, createPost, getPostById, addComment };
+async function deletePost(postId, requesterUsername) {
+  const post = await Post.findById(postId);
+  if (!post) {
+    const err = new Error('Post not found');
+    err.statusCode = 404;
+    throw err;
+  }
+  if (!requesterUsername || post.author !== String(requesterUsername).trim()) {
+    const err = new Error('No permission to delete this post');
+    err.statusCode = 403;
+    throw err;
+  }
+  await Post.deleteOne({ _id: postId });
+}
+
+async function increaseCounter(postId, field) {
+  if (!['likes', 'favorites', 'shares'].includes(field)) {
+    const err = new Error('Invalid counter field');
+    err.statusCode = 400;
+    throw err;
+  }
+  const post = await Post.findByIdAndUpdate(
+    postId,
+    { $inc: { [field]: 1 } },
+    { new: true },
+  );
+  if (!post) {
+    const err = new Error('Post not found');
+    err.statusCode = 404;
+    throw err;
+  }
+  return serializePost(post);
+}
+
+module.exports = {
+  listPosts,
+  createPost,
+  getPostById,
+  addComment,
+  deletePost,
+  increaseCounter,
+};
