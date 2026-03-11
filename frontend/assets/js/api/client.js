@@ -5,16 +5,7 @@ function resolveApiBase() {
     return '/api';
   }
 
-  // 同源后端（推荐）
-  if (window.location.port === '5000') {
-    return '/api';
-  }
-
-  // 本地开发：前端跑在其它端口时，回退到后端默认端口 5000
-  if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-    return `${window.location.protocol}//${window.location.hostname}:5000/api`;
-  }
-
+  // Static pages are served by the same Express app in both local Docker and production.
   return '/api';
 }
 

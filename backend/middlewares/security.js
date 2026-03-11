@@ -84,6 +84,12 @@ module.exports = {
           'https://cdn.jsdelivr.net',
           'https://cdnjs.cloudflare.com',
         ],
+        // API requests are same-origin by default; localhost fallback keeps local dev workable.
+        'connect-src': [
+          "'self'",
+          'http://127.0.0.1:5000',
+          'http://localhost:5000',
+        ],
         // 维持图片仅本地与 data URL，避免放开任意外链
         'img-src': ["'self'", 'data:'],
       },

@@ -14,7 +14,7 @@ function showToast(message, type = 'info') {
 
   const className = TYPE_CLASS[type] || TYPE_CLASS.info;
   const toast = document.createElement('div');
-  toast.className = `toast-notification fixed top-4 right-4 px-6 py-3 rounded-lg shadow-xl transform translate-x-full opacity-0 transition-all duration-300 z-50 font-bold ${className}`;
+  toast.className = `toast-notification fixed top-4 right-4 px-6 py-3 rounded-lg shadow-xl transform translate-x-full opacity-0 transition-all duration-300 z-[300] font-bold ${className}`;
   toast.textContent = message;
   document.body.appendChild(toast);
 

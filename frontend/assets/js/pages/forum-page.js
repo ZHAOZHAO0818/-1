@@ -361,7 +361,7 @@ function ensureImagePreviewModal() {
 
   modal = document.createElement('div');
   modal.id = 'image-preview-modal';
-  modal.className = 'fixed inset-0 z-[80] hidden items-center justify-center bg-black/85 p-4';
+  modal.className = 'fixed inset-0 z-[200] hidden items-center justify-center bg-black/85 p-4';
   modal.innerHTML = `
     <button
       type="button"
@@ -555,7 +555,7 @@ function ensurePostDetailModal() {
   modal = document.createElement('div');
   modal.id = 'post-detail-modal';
   modal.className =
-    'fixed inset-0 z-[70] hidden items-center justify-center bg-black/70 backdrop-blur-sm px-4 opacity-0 transition-opacity duration-200';
+    'fixed inset-0 z-[200] hidden items-center justify-center bg-black/70 backdrop-blur-sm px-4 opacity-0 transition-opacity duration-200';
   modal.innerHTML = `
     <div id="post-detail-panel" class="w-full max-w-4xl max-h-[88vh] overflow-hidden rounded-2xl border border-royal-gold/40 bg-dark shadow-2xl transform transition-all duration-200 opacity-0 scale-95 translate-y-4">
       <div class="px-6 py-4 border-b border-royal-gold/20 flex items-center justify-between">
