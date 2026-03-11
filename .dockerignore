@@ -1,0 +1,17 @@
+.git
+.gitignore
+.vscode
+.idea
+
+backend/node_modules
+backend/npm-debug.log*
+
+backend/.env
+backend/.env.*
+!backend/.env.example
+!backend/.env.development.example
+!backend/.env.production.example
+!backend/.env.ecs.example
+
+backend/data
+temp

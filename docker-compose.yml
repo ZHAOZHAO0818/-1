@@ -1,0 +1,43 @@
+name: magic-academy
+
+services:
+  mongo:
+    image: ${MONGO_IMAGE:-mongo:7.0}
+    container_name: magic-academy-mongo
+    restart: unless-stopped
+    command: ["--bind_ip_all"]
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ ping: 1 }).ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        BASE_NODE_IMAGE: ${BASE_NODE_IMAGE:-node:20-alpine}
+    image: magic-academy-app:latest
+    container_name: magic-academy-app
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      # 容器内应用固定连接 compose 网络里的 mongo 服务
+      MONGODB_URI: mongodb://mongo:27017/magic_academy
+    ports:
+      - "${APP_PORT:-5000}:5000"
+
+volumes:
+  mongo_data:

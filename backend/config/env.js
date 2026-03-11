@@ -1,8 +1,12 @@
 ﻿const path = require('path');
+const fs = require('fs');
 const dotenv = require('dotenv');
 
-// 把 server/.env 加载到 process.env
-dotenv.config({ path: path.join(__dirname, '..', '.env') });
+// 优先读取项目根目录 .env；兼容旧版 backend/.env
+const rootEnvPath = path.join(__dirname, '..', '..', '.env');
+const legacyEnvPath = path.join(__dirname, '..', '.env');
+const envPath = fs.existsSync(rootEnvPath) ? rootEnvPath : legacyEnvPath;
+dotenv.config({ path: envPath });
 
 // 统一导出后端会用到的配置，避免各文件直接散读 process.env
 const env = {
